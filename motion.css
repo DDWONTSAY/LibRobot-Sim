@@ -1,0 +1,35 @@
+#release[hidden],#tuner[hidden],.tuning .plan{display:none}
+#controlMode{display:inline-flex;align-items:center;gap:7px;font-size:12px;color:var(--green);padding:5px 10px;border-radius:15px;background:var(--ok-fill);white-space:nowrap}
+#controlMode:before{content:'';width:6px;height:6px;border-radius:50%;background:currentColor}
+#controlMode.adjusted{color:var(--warm);background:var(--warm-fill)}
+#intervene,#release,#clearGroup,#cancelTune{background:var(--subtle);border:1px solid var(--line);border-radius:7px;padding:0 13px;height:35px;color:var(--ink)}
+#intervene:hover,#release:hover,#clearGroup:hover,#cancelTune:hover{border-color:#ff9459;color:var(--warm)}
+#intervene:disabled{opacity:.5}
+#release{color:var(--warm);border-color:var(--warm-line)}
+#handFocus,#limitMessage{position:absolute;pointer-events:none;top:68px;left:20px;border-radius:10px;border:1px solid var(--line);padding:13px;background:var(--glass);font-size:12px}
+#handFocus b{color:var(--side);font-size:14px}
+#handFocus div{display:flex;align-items:center;gap:9px;margin-top:10px;color:var(--ink)}
+#handFocus i{width:62px;height:5px;border-radius:3px;background:linear-gradient(to right,var(--side) var(--bend),#35404f var(--bend))}
+#handFocus small{font:12px var(--mono);min-width:31px;text-align:right}
+#limitMessage{left:auto;right:17px;color:var(--warm);padding:8px}
+#tuner{grid-area:plan;display:flex;flex-direction:column;padding:18px 21px;overflow:auto;scrollbar-width:thin;scrollbar-color:var(--line) transparent}
+#tuner h2{font-size:16px;border-left:3px solid var(--accent);padding-left:10px}
+#clearGroup{height:28px;font-size:12px}
+#bodyParts{display:flex;flex-shrink:0;gap:3px}
+#bodyParts button{flex:1}
+#tuneInfo{color:var(--muted);font-size:12px;margin:10px 0 13px;line-height:1.6;overflow-wrap:anywhere}
+#trimControls{display:grid;flex:1;gap:5px;margin:12px 0}
+.trimLine .row{font-size:13px;color:var(--ink)}
+.trimLine output{font:14px var(--mono);color:var(--warm)}
+#trimControls input[type=range]{--a:min(50%,var(--fill));--b:max(50%,var(--fill));background:linear-gradient(to right,#37404c var(--a),#ff894e var(--a),#ff894e var(--b),#37404c var(--b)) center/100% 5px no-repeat;margin:3px 0 0;border:none}
+.tuneFoot{border-top:1px solid var(--border);padding-top:12px}
+.tuneFoot label{display:flex;justify-content:space-between;align-items:center;font-size:13px}
+#duration{background:var(--field);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:6px}
+#tuneHelp{font-size:12px;line-height:1.6;color:var(--muted);margin:9px 0 13px}
+#commitTune{flex:1}
+#measure small{display:block}
+.tuning .transportBar>:not(#chartTitle,#controlMode,#time){opacity:.45}
+@media(max-height:810px){#tuner{padding:12px 17px}#trimControls{gap:4px;margin:12px 0 8px}.trimLine input{height:17px}#tuneInfo{margin:5px 0 9px}}
+@media(max-width:1100px){.stageBar{gap:5px}.stageBar #space{font-size:12px}#views button{padding:0 9px}.transportBar{gap:7px}}
+@media(max-width:900px){.tuning#workspace{grid-template-rows:clamp(270px,41dvh,430px) auto auto;grid-template-areas:"stage" "plan" "timeline"}.tuning .stage{position:sticky;top:0;z-index:2}.tuning .timeline{display:none}.transportBar{flex-wrap:wrap}#trimControls{gap:7px}}
+@media(max-width:670px){#space{display:none}#views button{padding:0 7px}#handFocus{top:52px;left:7px;padding:8px}#handFocus b{font-size:11px}#handFocus div{gap:4px;margin-top:5px;font-size:10px}#handFocus i{width:28px}#handFocus small{font-size:10px;min-width:23px}#intervene,#release{padding:0 7px;font-size:12px}#controlMode{padding:5px 6px;font-size:11px}#limitMessage{top:51px;right:4px;padding:5px;font-size:10px}}

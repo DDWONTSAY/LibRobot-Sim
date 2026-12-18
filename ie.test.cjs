@@ -1,0 +1,66 @@
+const {chromium}=require('playwright');
+const assert=require('node:assert/strict');
+const {pathToFileURL}=require('node:url');
+const path=require('node:path');
+const fs=require('node:fs/promises');
+(async()=>{
+  const browser=await chromium.launch({channel:'msedge',headless:true});
+  try{
+    const page=await browser.newPage({viewport:{width:1440,height:900}});
+    const errors=[];
+    page.on('pageerror',e=>{console.log(e.message);errors.push(e.message)});
+    page.setDefaultTimeout(7000);
+    const click=s=>page.click('#'+s);
+    const shot=async name=>{await page.waitForTimeout(200);await page.screenshot({path:'.local/'+name+'.png',fullPage:true})};
+    const state=async status=>page.waitForFunction(s=>run.status===s,status);
+    await page.goto(pathToFileURL(path.join(__dirname,'workcell.html')).href);
+    await click('load');await click('sample');await click('apply');
+    await page.selectOption('#speed','4');
+    await click('play');await state('check');
+    const held=await page.evaluate(()=>JSON.stringify(run.events));
+    await click('ieTab');
+    assert.equal(await page.isVisible('#workspace'),false);
+    await shot('ie');
+    await page.click('.idea button');await click('doAdjust');
+    await shot('ie-after');
+    assert.equal(await page.locator('#breakdown tr').count(),5);
+    assert.match(await page.textContent('#metrics'),/2,842/);
+    const file=page.waitForEvent('download');await click('report');
+    const report=JSON.parse(await fs.readFile(await (await file).path(),'utf8'));
+    assert.equal(report.after.cycle,9.5);assert.equal(report.source.steps.length,6);
+    const csv=page.waitForEvent('download');await click('reportCSV');
+    assert.match(await fs.readFile(await (await csv).path(),'utf8'),/2454,2842,388/);
+    const draftFile=page.waitForEvent('download');await click('saveDraft');
+    const saved=await (await draftFile).path();
+    await click('tryDraft');await state('ready');
+    assert.equal(await page.locator('.workrow').count(),5);
+    await click('play');await state('check');await click('approve');await state('check');
+    await click('approve');await state('done');
+    await click('backToStudy');await click('cellTab');
+    await state('check');assert.equal(await page.evaluate(()=>JSON.stringify(run.events)),held);
+    await click('ieTab');await click('parameters');
+    await page.fill('#allowance','10');await page.fill('#units','2');
+    await page.click('#params .primary');
+    assert.match(await page.textContent('#metrics'),/5,166/);
+    await click('undo');
+    assert.equal(await page.locator('#breakdown tr').count(),6);
+    await page.selectOption('#breakdown select','S');
+    await page.fill('#faster','1.8');await click('doAdjust');
+    assert.match(await page.textContent('#metrics'),/10.8/);
+    await click('original');
+    for(const [width,height] of [[1280,720],[980,750],[768,1000],[390,840],[320,640]]){
+      await page.setViewportSize({width,height});
+      await shot('ie'+width);
+      assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+    }
+    await click('cellTab');await click('reject');await click('edit');
+    await click('inspection');await click('apply');await click('ieTab');
+    assert.match(await page.textContent('#alloc'),/文字 SOP/);
+    await click('cellTab');await click('edit');await page.setInputFiles('#file',saved);
+    await page.waitForFunction(()=>document.querySelector('#revision').value.includes('IE'));
+    await click('apply');
+    assert.equal(await page.locator('.workrow').count(),5);
+    assert.deepEqual(errors,[]);
+    console.log('IE browser checks passed');
+  }finally{await browser.close()}
+})();

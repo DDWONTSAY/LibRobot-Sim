@@ -1,0 +1,43 @@
+#commandPanel[hidden],.control [hidden],.log [hidden]{display:none}
+.control .bar,.log .bar{padding:0 16px}
+.control .segments button,.log .segments button{padding:0 10px}
+#commandPanel{padding:17px 19px 19px}
+.terminalHeading,#phrases,#steps{display:flex;align-items:center;gap:8px}
+.terminalHeading{justify-content:space-between}
+.terminalHeading strong{font-size:17px}
+#phrases{margin:14px 0 9px;gap:5px;flex-wrap:wrap}
+#phrases button,#syntax{font-size:12px;height:28px;padding:0 6px}
+#phrases button{flex:1;background:var(--subtle);border:1px solid var(--border);white-space:nowrap}
+#phrases button:hover,#phrases button[aria-pressed=true]{color:var(--warm);border-color:var(--warm-line);background:var(--warm-fill)}
+#syntax{color:var(--cool);flex:none}
+#commandText{display:block;background:var(--field);color:var(--bright);border:1px solid var(--line);border-radius:8px;width:100%;padding:10px 12px;resize:vertical;min-height:68px;height:82px;max-height:160px;font:15px/1.75 'Microsoft YaHei',sans-serif}
+#commandText:focus{outline:1px solid #e48b57}
+#compileHint{font-size:12px;color:var(--muted);overflow-wrap:anywhere}
+#compileHint.invalid,#execState.invalid{color:var(--warm)}
+#steps{max-height:96px;overflow:auto;flex-wrap:wrap;gap:5px;scrollbar-width:thin;margin-top:5px}
+#steps span{font-size:12px;color:var(--ink);background:var(--subtle);border:1px solid var(--border);border-radius:5px;padding:6px 8px;overflow-wrap:anywhere}
+#steps span.current{color:var(--warm);background:var(--warm-fill);border-color:var(--warm-line)}
+#steps span.complete{color:var(--green);background:var(--ok-fill);border-color:var(--line)}
+#dispatch{border-top:1px solid var(--border);padding:12px 0;margin-top:14px;font-size:13px;gap:4px}
+#execState{color:var(--green);overflow-wrap:anywhere}
+#execProgress{color:var(--muted);flex:none;font:12px var(--mono)}
+#halt,#saveTrace{background:var(--subtle);border:1px solid var(--line);padding:0 12px}
+#halt:not(:disabled){color:var(--warm)}
+.control button:disabled{opacity:.48;cursor:default}
+#monitor{overflow:auto;scrollbar-width:thin;padding:0 16px 10px}
+#monitor table{border-collapse:collapse;width:100%;text-align:right;font:13px var(--mono);font-variant-numeric:tabular-nums}
+#monitor th,#monitor td{padding:8px 5px;border-bottom:1px solid var(--border)}
+#monitor th{position:sticky;top:0;background:var(--panel);color:var(--muted);font:12px 'Microsoft YaHei',sans-serif;z-index:1}
+#monitor :is(th,td):first-child{text-align:left}
+#monitor td:first-child span{font:11px var(--mono);margin-right:8px;color:var(--muted)}
+#monitor td:nth-child(2){color:var(--warm)}
+#monitor td:nth-child(3){color:var(--green)}
+#monitor tr.live{background:var(--warm-fill)}
+#monitor tr.live td:last-child{color:var(--warm)}
+.joint.receiving:before{background:#ff8846;border-color:#ffddba;box-shadow:0 0 0 5px #e9774233,0 0 18px #ff935a}
+#links .packet{stroke-dasharray:5 22;animation:packet .9s linear infinite}
+@keyframes packet{to{stroke-dashoffset:-27}}
+body:has(#status.paused) .packet{animation-play-state:paused}
+@media(max-height:820px){#commandPanel{padding:10px 16px 13px}#phrases{margin:9px 0 7px}#commandText{height:68px}#steps{max-height:70px}#dispatch{margin-top:9px;padding:8px 0}}
+@media(max-width:900px){.log{max-height:425px}}
+@media(max-width:680px){#commandPanel{padding:12px}.control .bar{padding:0 9px}.control .segments button{padding:0 6px}#phrases button{padding:0 3px}#monitor{padding:0 9px}.log{height:320px}.terminalHeading strong{font-size:15px}}

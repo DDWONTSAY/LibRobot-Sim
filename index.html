@@ -1,0 +1,434 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LibRobot · 人形机器人控制台</title>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="terminal.css">
+<link rel="stylesheet" href="spatial.css">
+<link rel="stylesheet" href="scene-editor.css">
+<link rel="stylesheet" href="teaching.css">
+<link rel="stylesheet" href="minimal.css">
+<link rel="stylesheet" href="mission.css">
+<link rel="stylesheet" href="appearance.css">
+<link rel="stylesheet" href="robot-browser.css">
+<script src="appearance.js"></script>
+</head>
+<body class="console">
+<header>
+  <div class="brand"><svg viewBox="0 0 42 38" aria-hidden="true"><path fill="currentColor" d="M1 9 18 0v8L8 14v10l10 6v8L1 29zm40 0L24 0v8l10 6v10l-10 6v8l17-9zM21 11l8 4.5v8L21 28l-8-4.5v-8z"/></svg>LibRobot</div>
+  <span class="heading">本体控制</span>
+  <button id="importRobot" aria-haspopup="dialog" title="导入机器人" aria-label="导入机器人"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="m12 2 9 5v10l-9 5-9-5V7zM3 7l9 5 9-5m-9 5v10M7.5 4.5l9 5"/></svg><span>导入机器人</span></button>
+  <div class="spacer"></div>
+  <button id="worldButton" aria-pressed="false">微型世界</button>
+  <a class="work-link" href="workcell.html">工业作业</a>
+  <a class="work-link" href="observe.html">现场分析</a>
+  <span id="status"><b class="led"></b><span>仿真运行中</span></span>
+  <div class="timer"><i data-icon="clock"></i><time id="clock">00:00:00</time></div>
+  <button id="themeSwitch" type="button" aria-label="切换外观"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="moon" d="M21 13a9 9 0 0 1-10-10 9.1 9.1 0 1 0 10 10Z"/><g class="sun"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></g></svg></button>
+  <button id="help" title="使用说明" aria-label="使用说明"><i data-icon="help"></i></button>
+</header>
+<main>
+  <section class="viewport panel" id="viewport">
+    <div class="toolbar" id="bodyTools">
+      <h2><i data-icon="network"></i>本体姿态</h2><span class="count">16 关节 · 30 轴</span>
+      <div class="spacer"></div>
+      <div class="segments">
+        <button id="spatial" aria-pressed="true">三维</button>
+        <button id="body" aria-pressed="false"><i data-icon="person"></i>人体</button>
+        <button id="bones" aria-pressed="false"><i data-icon="branch"></i>骨架</button>
+      </div>
+      <button id="annotations" aria-pressed="false" title="显示关节和指令路径">关节标注</button>
+      <button id="expand" title="展开视图" aria-label="展开视图"><i data-icon="expand"></i></button>
+    </div>
+    <div id="scene">
+      <canvas id="machine" aria-hidden="true"></canvas>
+      <canvas id="mesh" aria-hidden="true"></canvas>
+      <svg id="links" aria-hidden="true"></svg>
+      <div id="joints"></div>
+    </div>
+    <div id="labTools" class="toolbar">
+      <h2>微型世界</h2><span class="count">实训场 01 · 6 × 5 m</span><div class="spacer"></div>
+      <div class="segments"><button id="overview">全景</button><button id="map">俯视选点</button><button id="follow">跟随</button></div>
+      <button id="teachOpen">视觉示教</button>
+      <button id="movePart">搬运工件</button>
+      <button id="editScene">编辑场景</button>
+      <select id="rate" aria-label="仿真倍速"><option value="1">1×</option><option value="4">4×</option><option value="12">12×</option></select>
+    </div>
+    <div id="labBar">
+      <div id="coords"></div><div id="labHint"></div>
+      <div id="destinations"><span id="zoneButtons"></span><button id="returnZero">回起点</button><button id="resetLab" title="清除当前任务，重置仿真位置">重置场景</button></div>
+    </div>
+    <div id="perspective" role="group" aria-label="三维视角">
+      <select id="armView" aria-label="三维观察范围">
+        <option value="0">全身</option><option value="5">头颈特写</option><option value="3">躯干特写</option><option value="4">下肢特写</option><option value="1">右臂特写</option><option value="2">左臂特写</option>
+      </select>
+      <button id="front">正面</button><button id="side">侧面</button><button id="rear">背面</button><button id="orbit">斜视</button></div>
+    <div id="armReadout" hidden><span id="armName"></span><span><span id="detailAxis">屈肘</span> <b id="armAngle"></b></span></div>
+    <div id="neckAxes" hidden role="group" aria-label="颈部仿真角度，选择轴进行微调">
+      <button data-neck="17">转向 <b>0°</b></button><button data-neck="18">俯仰 <b>0°</b></button><button data-neck="1">侧倾 <b>0°</b></button>
+    </div>
+    <div id="legReadout" hidden aria-label="屈膝角与脚底接触" title="离地不超过 2 毫米的鞋底角点计为接触">
+      <span>右膝 <b id="rightKnee"></b></span><span id="rightSupport"></span>
+      <span>左膝 <b id="leftKnee"></b></span><span id="leftSupport"></span>
+    </div>
+    <div id="chestWarning" hidden role="status" title="仅检测上臂网格顶点进入胸壳的情况，未检测全身碰撞"></div>
+    <div id="stability">
+      <button id="foldBalance" aria-expanded="true"><span id="balanceTitle">静态重心</span> <span id="balanceFlag"></span></button>
+      <div id="inset">
+        <svg id="supportPlot" viewBox="0 0 160 116" aria-label="脚底支撑区与重心投影俯视图"></svg>
+        <div><span>边界余量</span><b id="balanceMargin"></b></div>
+        <div id="walkInfo" hidden><span>支撑</span><b id="walkSupport"></b></div>
+        <div id="positionInfo" hidden><span>前向位置</span><b id="walkPosition"></b></div>
+        <div><span>重心高度</span><b id="comHeight"></b></div>
+        <div><span>接触点</span><b id="contactCount"></b></div>
+      </div>
+    </div>
+    <div id="viewHint">点击部件查看节点 · 拖动旋转 · 滚轮缩放</div>
+    <div id="partLabel" hidden></div>
+    <div id="partAdjust" hidden>
+      <b id="partAxis"></b><output id="partAngle"></output>
+      <input type="range" id="partRange" aria-label="调整节点目标角度" step="1">
+      <button id="partSend">发送</button>
+    </div>
+    <select id="shellMode" aria-label="三维结构显示" title="三维结构显示">
+      <option value="solid">实体</option><option value="xray">透视骨架</option><option value="split">分解视图</option>
+    </select>
+    <div class="legend"><span><b></b>头部中枢</span><span><b></b>关节节点</span><span><b></b>选中路径</span></div>
+    <div class="zoom">
+      <button id="plus" title="放大" aria-label="放大"><i data-icon="plus"></i></button>
+      <button id="center" title="居中并重置缩放" aria-label="居中并重置缩放"><i data-icon="center"></i></button>
+      <button id="minus" title="缩小" aria-label="缩小"><i data-icon="minus"></i></button>
+    </div>
+  </section>
+  <section class="control panel">
+    <div class="bar"><div class="segments" id="modes">
+      <button id="commandTab" aria-pressed="true"><i data-icon="chip"></i>中枢指令</button>
+      <button id="jointTab" aria-pressed="false">节点控制</button>
+    </div><div class="spacer"></div>
+      <button id="previous" title="上一节点" aria-label="上一节点"><i data-icon="back"></i></button>
+      <button id="next" title="下一节点" aria-label="下一节点"><i data-icon="next"></i></button>
+    </div>
+    <div id="commandPanel">
+      <div class="terminalHeading"><strong>动作指令</strong><span class="spacer"></span><button id="missionOpen" hidden>任务编排</button><button id="syntax">指令说明</button></div>
+      <button id="missionStatus" hidden aria-live="polite"></button>
+      <textarea id="commandText" aria-label="动作指令" maxlength="600" rows="3" spellcheck="false">双臂平举，躯干向左侧倾 12 度，保持 1 秒，站立</textarea>
+      <div id="phrases"><button>躯干协调</button><button>多轴联动</button><button>单侧屈膝</button><button>下蹲起立</button><button id="walkExample">行走</button></div>
+      <div class="terminalHeading"><small id="compileHint" role="status"></small></div>
+      <div id="checkRow"><label><input type="checkbox" id="compensate" checked>侧倾补偿</label><span id="forecast" role="status"></span></div>
+      <div id="walkPlan" hidden></div>
+      <div class="queueTitle">动作队列<span id="queueCount"></span></div>
+      <progress id="queueProgress" aria-label="已到位动作" max="1" value="0" hidden></progress>
+      <div id="steps" aria-label="动作队列"></div>
+      <div class="terminalHeading" id="dispatch"><span id="execState">就绪</span><span id="execProgress"></span></div>
+      <div class="buttons"><button id="execute" class="primary"><i data-icon="send"></i>执行指令</button>
+      <button id="halt" disabled>停止</button><button id="saveTrace" title="导出中枢执行记录" aria-label="导出中枢执行记录"><i data-icon="download"></i></button></div>
+    </div>
+    <div class="details" hidden>
+      <div class="joint-title"><strong id="name"></strong><code id="code"></code><div class="spacer"></div><span class="online"><b class="led"></b>在线</span></div>
+      <div id="joint-info">
+        <select id="axis" aria-label="关节运动轴"></select>
+        <div class="gauge">
+          <svg viewBox="0 0 280 148" id="meter" aria-hidden="true"></svg>
+          <div class="readout"><div><span id="angle"></span><sup>°</sup></div><small>当前角度</small></div>
+        </div>
+        <div class="setline"><label for="target">目标角度</label>
+          <div class="stepper"><button id="less" aria-label="减一度"><i data-icon="minus"></i></button><input id="number" type="number" aria-label="输入目标角度" step="1"><span>°</span><button id="more" aria-label="加一度"><i data-icon="plus"></i></button></div>
+        </div>
+        <input id="target" type="range" step="1">
+        <div class="buttons"><button id="send" class="primary"><i data-icon="send"></i>发送指令</button>
+        <button id="reset" title="当前节点复位" aria-label="当前节点复位"><i data-icon="reset"></i></button></div>
+      </div>
+      <div id="cpu" hidden>
+        <i data-icon="chip"></i>
+        <h3>全身协调处理器</h3>
+        <p>接收关节反馈，校验目标角度，沿选中路径下发动作指令。</p>
+        <div>受控节点 <b>16 / 16</b></div>
+        <div>运动状态 <b id="motion"></b></div>
+        <button id="download" class="primary"><i data-icon="download"></i>导出关节状态</button>
+      </div>
+    </div>
+  </section>
+  <section class="log panel folded">
+    <div class="bar"><div class="segments"><button id="senseTab" hidden>环境感知</button><button id="monitorTab">关节反馈</button><button id="historyTab">中枢日志</button></div><div class="spacer"></div><button id="clear" title="清空日志" aria-label="清空日志"><i data-icon="trash"></i></button><button id="toggleLog" aria-expanded="false" aria-label="展开反馈与日志">展开</button></div>
+    <div id="sensing" hidden><div class="senseHead">场景估算 · 到物体边缘的距离与中心方位</div><div id="senseRows"></div></div>
+    <div id="monitor">
+      <table><thead><tr><th>关节</th><th>目标 °</th><th>反馈 °</th><th>误差 °</th></tr></thead><tbody id="telemetry"></tbody></table>
+    </div>
+    <ol id="history" role="log" aria-live="polite"></ol>
+  </section>
+  <section class="dock panel">
+    <h2>快捷动作</h2>
+    <div id="presets">
+      <button data-action="stand"><i data-icon="stand"></i>站立</button>
+      <button data-action="wave"><i data-icon="wave"></i>挥手</button>
+      <button data-action="stretch"><i data-icon="stretch"></i>平举</button>
+      <button data-action="squat"><i data-icon="squat"></i>下蹲</button>
+    </div>
+    <div class="transport">
+      <button id="pause" title="暂停仿真" aria-label="暂停仿真"><i data-icon="pause"></i></button>
+      <button id="home" title="全身复位" aria-label="全身复位"><i data-icon="reset"></i></button>
+    </div>
+  </section>
+</main>
+<dialog id="teachModal" aria-labelledby="teachTitle">
+  <div class="teachHead">
+    <h2 id="teachTitle">视觉示教</h2><span class="teachTag">微型世界 · 离线仿真</span><div class="spacer"></div>
+    <button id="teachSample">交接示例</button>
+    <button id="teachLoad">导入记录 / 草案</button><input type="file" accept=".json" id="teachFile" hidden>
+    <button id="teachSave">保存草案</button><button id="teachClose" aria-label="关闭示教">×</button>
+  </div>
+  <div class="teachBody" id="teachBody">
+    <div class="teachSource">
+      <strong id="teachName"></strong><span id="teachMeta"></span><div class="spacer"></div>
+      <select id="teachWindow" aria-label="选择采样段或完整周期"></select>
+    </div>
+    <div class="teachGrid">
+      <div class="teachEvidence">
+        <div class="teachSub"><b>观察区与轨迹</b><span id="teachPoints"></span></div>
+        <canvas id="teachMap" width="640" height="310" aria-label="观察区与所选片段的双腕轨迹"></canvas>
+      </div>
+      <div class="teachEvidence">
+        <div class="teachSub"><b>进区时间轴</b><span id="teachRange"></span></div>
+        <div id="teachBands"></div>
+        <div id="teachDetail"></div>
+        <div class="teachSub"><b>观察区 → 仿真操作点</b><span>交接在胸前完成</span></div>
+        <div id="teachMapInputs"></div>
+      </div>
+    </div>
+    <div class="teachSource"><b>候选步骤</b><span id="teachCount"></span><div class="spacer"></div>
+      <label id="teachTraceOption"><input type="checkbox" id="teachTrace"> 草案附带轨迹</label>
+      <button id="teachRebuild">重新推断</button><button id="teachAdd">＋ 添加步骤</button></div>
+    <div class="teachTable"><table>
+      <thead><tr><th>序号</th><th>进区依据 / s</th><th>动作</th><th>操作手 / 接收手</th><th>目标或保持秒数</th><th>试跑用时</th><th>顺序与删除</th></tr></thead>
+      <tbody id="teachRows"></tbody>
+    </table></div>
+    <p class="teachNote">进区只能提供动作线索。请核对手别、顺序和操作点。观测时间不控制关节速度，试跑将按当前场景重新规划步态和抓放。</p>
+  </div>
+  <div class="teachFoot">
+    <div id="teachPlan" role="status"></div>
+    <div class="teachActions"><button id="teachTest">在副本试跑</button>
+    <label><input type="checkbox" id="teachApprove" disabled> 已核对动作和目标</label>
+    <button id="teachStage" class="primary" disabled>送入中枢</button></div>
+  </div>
+</dialog>
+<dialog id="transfer" aria-labelledby="transferTitle">
+  <div class="bar"><h2 id="transferTitle">工件搬运</h2><div class="spacer"></div><span class="count">抓握仿真</span></div>
+  <section class="transferBody">
+    <div class="partCard"><svg viewBox="0 0 56 68" width="44" aria-hidden="true">
+      <path d="M25 10h6v20h-6z" fill="#aecde1"/><circle cx="28" cy="10" r="7" fill="#ffb44c"/>
+      <path d="M7 29v28a21 7 0 0 0 42 0V29" fill="#147fef"/>
+      <path d="M7 40q21 12 42 0v4q-21 12-42 0" fill="#93fcff"/>
+      <ellipse cx="28" cy="29" rx="22" ry="7" fill="#3ea8ff"/><ellipse cx="28" cy="28" rx="18" ry="5" fill="#15466a"/></svg>
+      <div><strong id="partAt"></strong><small id="partHelp"></small></div></div>
+    <label>待搬工件<select id="partName"></select></label>
+    <label>操作手<select id="partHand"><option value="">中枢自动选择</option><option>左手</option><option>右手</option><option value="双手">双手 · 宽托架</option></select></label>
+    <label>目的地<select id="partDest"></select></label>
+    <div id="partPlan" role="status"></div>
+    <small>地面放置会占用目标区。工作台、周转箱与每个目标区各容纳一件。</small>
+  </section>
+  <div class="bar"><button id="cancelTransfer">取消</button><div class="spacer"></div><button id="stageTransfer">预览路线</button><button class="primary" id="runTransfer">执行任务</button></div>
+</dialog>
+<dialog id="sceneEditor" aria-labelledby="editorTitle">
+  <div class="bar">
+    <h2 id="editorTitle">编辑实训场</h2><span class="count">6 × 5 m</span><div class="spacer"></div>
+    <button id="importPlan">导入 JSON</button><input type="file" id="planFile" hidden accept=".json,application/json">
+    <button id="exportPlan">导出 JSON</button>
+  </div>
+  <div class="planBody">
+    <section>
+      <svg id="planBoard" viewBox="-330 -280 660 560" aria-label="实训场俯视图，可拖动物体和目标区"></svg>
+      <div class="planCaption"><span>拖动定位 · 网格 0.5 m</span><label><input id="snapPlan" type="checkbox" checked> 吸附 5 cm</label></div>
+    </section>
+    <section id="planProps">
+      <h3>添加到场地</h3><div id="palette"></div>
+      <h3>选择物体或目标区</h3><select id="planSelect" aria-label="选择物体或目标区"></select>
+      <div class="planFields">
+        <label>X 坐标 · m<input type="number" id="planX" step=".01" min="-3" max="3"></label>
+        <label>Z 坐标 · m<input type="number" id="planZ" step=".01" min="-2.5" max="2.5"></label>
+        <label>宽度 · m<input type="number" id="planW" step=".01" min=".25" max="2.5"></label>
+        <label>深度 · m<input type="number" id="planD" step=".01" min=".25" max="2"></label>
+        <label>半径 · m<input type="number" id="planR" step=".01" min=".2" max=".65"></label>
+      </div>
+      <div class="planActions"><button id="undoPlan">撤销</button><button id="redoPlan">重做</button><button id="removePlan">移除</button></div>
+      <p id="planInfo" role="status"></p><small>应用布局后会重新布置工件。</small>
+    </section>
+  </div>
+  <div class="bar"><button id="defaultPlan">恢复默认布局</button><div class="spacer"></div><button id="cancelPlan">取消</button><button id="applyPlan" class="primary">应用布局</button></div>
+</dialog>
+<dialog id="mission" aria-labelledby="missionTitle">
+  <div class="bar"><h2 id="missionTitle">任务编排</h2><span id="missionCount"></span><progress id="missionProgress" aria-label="已完成任务" value="0" max="1"></progress>
+    <div class="spacer"></div><button id="missionClose" aria-label="关闭任务编排">✕</button>
+  </div>
+  <div class="missionBody">
+    <p>按顺序设定目标，预检路线和操作手。执行时逐项验收。</p>
+    <div id="missionScene"></div>
+    <div id="missionRows"></div>
+    <div class="missionTools">
+      <button id="missionAdd">＋ 添加任务</button><button id="missionSample">载入示例</button>
+      <div class="spacer"></div><button id="missionReport">导出任务记录</button><button id="missionSave">导出清单</button>
+      <button id="missionLoad">导入清单</button><input hidden type="file" accept=".json" id="missionFile">
+    </div>
+  </div>
+  <div class="missionFoot">
+    <div id="missionNote" role="status"></div>
+    <div class="missionTools"><button id="missionNew">重新编排</button><div class="spacer"></div>
+      <button id="missionTake">接管并编辑</button><button id="missionPreview">预检任务</button>
+      <button class="primary" id="missionStart">开始执行</button>
+    </div>
+  </div>
+</dialog>
+<dialog id="guide" aria-label="使用说明">
+  <div class="bar"><h2><i data-icon="help"></i>使用说明</h2><div class="spacer"></div><button id="close" aria-label="关闭"><i data-icon="close"></i></button></div>
+  <article>
+    <p class="notice">LibRobot v0.34.0 · 本地仿真，未连接实体机器人。</p>
+    <h3>快速上手</h3>
+    <p>选一个示例替换指令框内容，先看动作队列，再点「执行指令」。左右以机器人自身为准。</p>
+    <div id="starter">
+      <button data-text="左手挥手">左手挥手</button>
+      <button data-text="前进 3 步，右手挥手">走三步后挥手</button>
+      <button data-text="下蹲，保持 1 秒，站立">下蹲起立</button>
+    </div>
+    <p>在「微型世界」选 B 区可预览路线。「工业作业」可单步查看双手配合。「现场分析」可用内置示例测量周期，无需摄像头。</p>
+    <h3>任务编排</h3>
+    <p>选择「头颈特写」，从正面、侧面或背面查看镜头与颈座。点击下方的转向、俯仰或侧倾读数，可进入相应节点微调。选择轴不会下发指令。</p>
+    <p>选择「下肢特写」并执行「行走」示例，观察屈膝角和脚底接触。实心点表示该角点离地不超过 2 毫米，空心点表示离地。腾空时显示最低角点的高度，接触点数不代表受力大小。</p>
+    <p>选择「躯干特写」查看胸腔、腰部与骨盆，切到「背面」检查后盖。节点控制可在三者间循环。上臂顶点进入胸壳时会提示干涉，仿真不会自动停止。未提示也不能排除其他碰撞。</p>
+    <p>在三维视图左上角选择「右臂特写」或「左臂特写」，单独查看肩、肘、腕和手指。可拖动旋转，滚轮缩放。切回「全身」恢复整体观察。</p>
+    <p>进入微型世界，在「动作指令」旁打开「任务编排」。选取件、放置、搬运、前往、保持或人工确认，预检后执行。运行中打开编排会暂停。接管后可修改未完成项，重新预检并接续。人工确认项需点击进度条并手动放行。</p>
+    <h3>中枢指令</h3>
+    <p>用逗号、换行或“然后”串联动作，用 + 并行指定不同关节。按 Ctrl + Enter 执行。下发后可暂停、继续、停止，也可从节点控制手动接管。</p>
+    <p>可用口令包括站立、下蹲、右手挥手、左手挥手、双臂平举、左臂抬起 75 度、双臂放下、躯干向右侧倾 15 度、保持 1 秒。站立、下蹲、双臂平举和挥手从标准姿态计算，挥手结束回到站立。</p>
+    <p>指定角度可写“右肩 65 度 + 右肘 90 度”或“J-06=90”。每条任务最多 32 个动作。侧倾上限 30 度，保持范围 0.1 至 30 秒。只识别约定格式。</p>
+    <h3>工件搬运</h3>
+    <p>微型世界内选择「搬运工件」，或输入“搬运蓝件到 A 区”“左手抓取蓝件，交给右手，放到周转箱”“双手搬运蓝件到 A 区”。目标可以是工作台、周转箱或场内目标区。预检会检查站位、路线和提手位置，自动选手比较两侧可行路线的行走距离。</p>
+    <p>暂停可续跑。持件时停止会保留工件，可用“放到工作台”等指令继续。重置场景、应用布局或重新加载会重新布置工件。工件按提手位置随手移动并保持竖直，仅用于几何仿真。</p>
+    <h3>场景编辑与环境感知</h3>
+    <p>进入微型世界后选「编辑场景」。拖动或输入坐标，调整物体占地与目标区半径。A、B、C 区可移动，另可添加 D 至 H 区。应用布局会重新预检指令并尝试在本机保存。可导出 JSON 备份，导入后仍需点「应用布局」。</p>
+    <p>「环境感知」根据地图列出物体边缘距离、相对方位和候选站位。点击直达或绕行按钮预览“靠近工作台”等指令。无站位表示没有找到可通行的候选点。未模拟相机或遮挡。</p>
+    <h3>微型世界与方向</h3>
+    <p>点页顶「微型世界」进入实训场。点击地面、俯视图或 A、B、C 区生成路线，确认后执行。橙色虚线是计划路线，俯视图的色块外框为模拟预留间距。可切换 1、4、12 倍速度。切换场景前请完成或停止任务。</p>
+    <p>支持“左转 90 度，后退 2 步，右移 1 步”“前往 (0, 1.5)”和场景内的“前往 B 区”。坐标依次为 X 和 Z，单位为米，地图右方为 +X，下方为 +Z。初始朝向 +Z，向左转为正角度。转角为 1 至 180 整度。侧移每步 5 至 10 整厘米，默认 8 厘米。后退步长与前进相同。</p>
+    <p>场内导航根据已知固定障碍绕行，直接移动的路线受阻会提示。回起点会生成路线，重置场景会清空当前记录并恢复初始站姿。返回本体后保留位置，关闭场地约束。场景只检查平面路线，不模拟全身碰撞。</p>
+    <h3>平地行走</h3>
+    <p>试试“前进 3 步”或“右脚先行前进 2 步每步 15 厘米，挥手”。每段 1 至 8 步，步长为 5 至 15 整厘米，默认左脚先行、每步 12 厘米。中枢先站立，再交替迈步，最后收脚。收脚不计步数。</p>
+    <p>行走时俯视图中圆点表示重心投影，金色十字表示根据计划加速度估算的位置，余量按十字到支撑区边缘计算。蓝色虚线框为下一落脚点。前向位置以双踝中点计，站立保留位置。模型只模拟水平地面，未计算全身碰撞、外力或真实足底受力。</p>
+    <h3>导入其他机器人</h3>
+    <p>点本体控制页顶部的「导入机器人」，可先拖动示例机械臂的滑块，再点「选择模型文件」。选择一个 URDF，配套网格可以一起多选或按原目录打成 ZIP。单文件最大 32 MB，URDF 最大 2 MB。单独打开 GLB、STL 或 OBJ 时仅查看外形。</p>
+    <p>打开窗口时本体仿真暂时停留在当前帧，关闭后继续。外部机型仅供离线试调，不参与内置动作、重心估算和工业作业。离开本体页后需重新导入。</p>
+    <h3>三维姿态与静态重心</h3>
+    <p>全身视图右上角可切换实体、透视骨架和分解视图。分解间距只用于观察。点击关节后可先调整目标角度，再点「发送」。按空白处收起浮动面板。</p>
+    <p>拖动旋转，滚轮缩放。试试“腰部转向 25 度 + 颈部俯仰 15 度，双臂前举 60 度，站立”。点击关节后可选择运动轴。二维人体和骨架只展示原主轴投影。</p>
+    <p>开启侧倾补偿时，若侧倾口令导致支撑不足，中枢会尝试保持骨盆水平，改由腰和胸椎分配倾角。只有候选动作采样点都在支撑区内才采用。直接输入的轴角度保持原值。预检提示不会阻止离线演示。</p>
+    <p>点击左下角的重心状态展开俯视图。俯视图上方为前方，点为重心投影，多边形为接触点凸包。正余量表示投影在内，负值表示在外，接触点不足时不计算。仅为示意质量下的静态估计，不能判断动态稳定性。</p>
+    <h3>选择关节</h3><p>在本体三维视图空闲时，直接点击机器人部件查看对应节点。也可打开「关节标注」点选关节，或用节点面板的箭头切换。左右以机器人自身为准。橙线表示头部中枢与所选节点之间的通信路径。</p>
+    <h3>试一次动作</h3><p>拖动滑块或输入目标角度，点击「发送指令」。中枢校验范围后驱动关节，并在日志中记录反馈。手动指令将中断预设，其他关节停在当前角度。</p>
+    <h3>查看全身状态</h3><p>显示标注后点击头部可导出 JSON。点击「关节反馈」或「中枢日志」展开详情。二维视图可拖动平移，使用右下角按钮缩放、居中。暂停后，可通过继续、发送新指令或选择预设恢复仿真。</p>
+  </article>
+</dialog>
+<dialog id="modelBrowser" aria-labelledby="modelHeading">
+  <div class="modelHead">
+    <h2 id="modelHeading">导入机器人</h2>
+    <button id="modelClose" aria-label="返回本体控制">×</button>
+  </div>
+  <div class="modelLayout">
+    <div id="modelStage">
+      <canvas id="modelCanvas" aria-label="外部机器人三维视图"></canvas>
+      <div class="modelTools"><button id="modelFit">居中</button><button id="modelWire" aria-pressed="false">线框</button></div>
+      <span id="modelHint">拖动旋转 · 滚轮缩放</span>
+    </div>
+    <div class="modelSide">
+      <div class="modelActions">
+        <input hidden type="file" id="modelFile" multiple accept=".urdf,.zip,.obj,.stl,.glb">
+        <button id="modelChoose" class="primary">选择模型文件</button><button id="modelDemo">示例机械臂</button>
+      </div>
+      <p>可调关节用 URDF。配套 STL、OBJ 可多选或打包为 ZIP。单个 GLB、STL、OBJ 仅查看外形。</p>
+      <div id="modelError" role="alert"></div>
+      <div id="modelInfo" aria-live="polite">
+        <h3 id="modelName"></h3>
+        <div id="modelStats"></div>
+      </div>
+      <div id="modelJointBar"><b>关节试调</b><button id="modelReset">复位</button></div>
+      <div id="modelJoints"></div>
+      <p id="modelNotice">仅在本窗口预览。内置本体、动作指令和工业作业保持原配置。</p>
+    </div>
+  </div>
+</dialog>
+<script src="vendor/three.min.js"></script>
+<script src="vendor/robot-loaders.min.js"></script>
+<script src="case-pack.js"></script>
+<script src="robot-model.js"></script>
+<script src="kinematics.js"></script>
+<script src="world-view.js"></script>
+<script src="link-geometry.js"></script>
+<script src="head.js"></script>
+<script src="leg.js"></script>
+<script src="torso.js"></script>
+<script src="upper-arm.js"></script>
+<script src="forearm.js"></script>
+<script src="hand.js"></script>
+<script src="body3d.js"></script>
+<script src="model.js"></script>
+<script src="gait.js"></script>
+<script src="scene-model.js"></script>
+<script src="world.js"></script>
+<script src="handling.js"></script>
+<script src="terminal.js"></script>
+<script src="mesh.js"></script>
+<script src="terminal-ui.js"></script>
+<script src="world-ui.js"></script>
+<script src="scene-editor.js"></script>
+<script src="handling-ui.js"></script>
+<script src="observe.js"></script>
+<script src="wrist.js"></script>
+<script src="teaching.js"></script>
+<script src="teaching-ui.js"></script>
+<script src="mission.js"></script>
+<script src="mission-ui.js"></script>
+<script src="app.js"></script>
+<script type="text/plain" id="armExample">
+<?xml version="1.0"?>
+<robot name="Arc 04 · 四轴机械臂">
+  <material name="porcelain"><color rgba=".89 .91 .93 1"/></material>
+  <material name="carbon"><color rgba=".19 .22 .27 1"/></material>
+  <material name="orange"><color rgba="1 .45 .17 1"/></material>
+  <link name="base">
+    <visual><origin xyz="0 0 .028"/><geometry><cylinder radius=".185" length=".056"/></geometry><material name="carbon"/></visual>
+    <visual><origin xyz="0 0 .082"/><geometry><cylinder radius=".142" length=".060"/></geometry><material name="porcelain"/></visual>
+    <visual><origin xyz="0 0 .118"/><geometry><cylinder radius=".137" length=".012"/></geometry><material name="orange"/></visual>
+  </link>
+  <link name="turret">
+    <visual><origin xyz="0 0 .024"/><geometry><cylinder radius=".132" length=".048"/></geometry><material name="carbon"/></visual>
+    <visual><origin xyz="0 0 .09"/><geometry><box size=".154 .16 .12"/></geometry><material name="porcelain"/></visual>
+    <visual><origin xyz="0 0 .15" rpy="1.5708 0 0"/><geometry><cylinder radius=".082" length=".19"/></geometry><material name="carbon"/></visual>
+    <visual><origin xyz="0 0 .15" rpy="1.5708 0 0"/><geometry><cylinder radius=".047" length=".196"/></geometry><material name="orange"/></visual>
+  </link>
+  <joint name="底座旋转" type="continuous"><parent link="base"/><child link="turret"/><origin xyz="0 0 .124"/><axis xyz="0 0 1"/></joint>
+  <link name="upper">
+    <visual><origin xyz="0 0 .21"/><geometry><cylinder radius=".064" length=".36"/></geometry><material name="porcelain"/></visual>
+    <visual><origin xyz="0 0 .11"/><geometry><cylinder radius=".065" length=".015"/></geometry><material name="orange"/></visual>
+    <visual><origin xyz="0 0 .42" rpy="1.5708 0 0"/><geometry><cylinder radius=".082" length=".165"/></geometry><material name="carbon"/></visual>
+    <visual><origin xyz="0 0 .42" rpy="1.5708 0 0"/><geometry><cylinder radius=".061" length=".175"/></geometry><material name="porcelain"/></visual>
+    <visual><origin xyz="0 0 .42" rpy="1.5708 0 0"/><geometry><cylinder radius=".043" length=".181"/></geometry><material name="orange"/></visual>
+  </link>
+  <joint name="肩部俯仰" type="revolute"><parent link="turret"/><child link="upper"/><origin xyz="0 0 .15" rpy="0 -.42 0"/><axis xyz="0 1 0"/><limit lower="-1.05" upper="1.22" effort="25" velocity="2"/></joint>
+  <link name="lower">
+    <visual><origin xyz=".21 0 0" rpy="0 1.5708 0"/><geometry><cylinder radius=".051" length=".36"/></geometry><material name="porcelain"/></visual>
+    <visual><origin xyz=".32 0 0" rpy="0 1.5708 0"/><geometry><cylinder radius=".052" length=".04"/></geometry><material name="carbon"/></visual>
+    <visual><origin xyz=".418 0 0"/><geometry><cylinder radius=".062" length=".128"/></geometry><material name="carbon"/></visual>
+    <visual><origin xyz=".418 0 .026"/><geometry><cylinder radius=".063" length=".017"/></geometry><material name="orange"/></visual>
+  </link>
+  <joint name="肘部俯仰" type="revolute"><parent link="upper"/><child link="lower"/><origin xyz="0 0 .42" rpy="0 .32 0"/><axis xyz="0 1 0"/><limit lower="-1.2" upper="1.12" effort="15" velocity="2"/></joint>
+  <link name="tool">
+    <visual><origin xyz="0 0 .05"/><geometry><cylinder radius=".029" length=".20"/></geometry><material name="porcelain"/></visual>
+    <visual><geometry><box size=".122 .072 .045"/></geometry><material name="orange"/></visual>
+    <visual><origin xyz=".046 0 -.05"/><geometry><box size=".023 .045 .072"/></geometry><material name="carbon"/></visual>
+    <visual><origin xyz="-.046 0 -.05"/><geometry><box size=".023 .045 .072"/></geometry><material name="carbon"/></visual>
+  </link>
+  <joint name="末端伸缩" type="prismatic"><parent link="lower"/><child link="tool"/><origin xyz=".418 0 -.115"/><axis xyz="0 0 -1"/><limit lower="0" upper=".095" effort="5" velocity=".1"/></joint>
+</robot>
+</script>
+<script src="robot-browser.js"></script>
+</body>
+</html>

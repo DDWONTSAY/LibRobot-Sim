@@ -1,0 +1,154 @@
+.batchLinks{display:flex;align-items:flex-end;gap:7px}
+.batchLinks #batchOpen{flex:1;min-width:0;white-space:nowrap}
+.batchLinks #batchText{overflow:hidden;text-overflow:ellipsis}
+.summary #lineOpen{border:0;background:var(--cool-fill);color:var(--cool);gap:5px;border-radius:8px;white-space:nowrap}
+.summary #lineOpen:hover{box-shadow:inset 0 0 0 1px var(--cool)}
+#batchOpen[hidden]+#lineOpen{margin-top:8px}
+#lineLab{width:min(1330px,96vw);max-width:none;height:min(805px,94dvh);max-height:96dvh;font-size:14px;font-variant-numeric:tabular-nums}
+#lineLab[open]{display:flex;flex-direction:column}
+#lineLab [hidden]{display:none}
+.lineHead,.lineRow,.lineControls,.lineApply,#lineLegend,#lineTools{display:flex;align-items:center;gap:9px}
+.lineHead{padding:12px 18px;border-bottom:1px solid var(--border);flex:none}
+#lineTitle{font-size:18px;flex:none}
+#lineName{border-left:1px solid var(--line);padding-left:13px;margin-left:6px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#lineClose{font-size:23px}
+#lineImport,#lineExport,.lineRow button{color:var(--cool);flex:none;font-size:13px}
+#lineUnavailable{padding:28px;color:var(--warm)}
+#lineLab:has(#lineBody[hidden]){height:auto;width:min(94vw,540px)}
+#lineBody{display:grid;grid-template-columns:minmax(0,1fr) clamp(340px,30vw,395px);min-height:0;flex:1}
+.linePreview,.lineSide{display:flex;flex-direction:column;min-height:0;min-width:0}
+.linePreview{overflow:auto}
+#lineStage{background:var(--studio);position:relative;flex:1;min-height:270px;overflow:hidden}
+#lineCanvas{position:absolute;width:100%;height:100%;inset:0;touch-action:none;cursor:grab}
+#lineCanvas:active{cursor:grabbing}
+.lineBadge,#lineView,#lineHint{position:absolute;top:14px;border-radius:9px;background:var(--glass);padding:7px 11px;box-shadow:var(--float);font-size:13px}
+.lineBadge{left:14px;pointer-events:none;display:flex;align-items:center;gap:10px;max-width:calc(100% - 140px)}
+.lineBadge strong{color:var(--warm);flex:none}
+#lineStep{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#lineView{right:14px}
+#lineHint{pointer-events:none;top:auto;bottom:10px;left:50%;transform:translateX(-50%);white-space:nowrap;color:var(--muted);font-size:12px;padding:4px 9px}
+#lineFlow{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));padding:12px;background:var(--field);gap:10px;border-block:1px solid var(--border);font-size:12px;text-align:center;color:var(--muted)}
+#lineFlow div{position:relative;padding:4px 0}
+#lineFlow b{display:block;color:var(--ink);margin-top:3px;font-size:14px}
+#lineFlow div:nth-child(3){background:var(--warm-fill);border-radius:8px}
+#lfRobot{color:var(--warm)!important}
+#lfDone{color:var(--green)!important}
+#lineFlow div+div:before{content:'›';font-size:19px;position:absolute;left:-8px;top:8px;color:var(--muted)}
+#linePlayer{padding:14px 18px}
+.lineControls button,.lineControls select{font-size:13px;height:33px}
+.lineControls select,.lineControls button:not(.primary){padding:0 10px;border-radius:7px;border:1px solid var(--border);color:var(--ink);background:var(--field)}
+#lineTime{color:var(--ink);font:13px var(--mono)}
+.lineTimeline{display:grid;grid-template-columns:52px 1fr;margin-block:10px}
+.lineTimeline>div:first-child{display:grid;line-height:22px;font-size:12px;color:var(--muted)}
+#lineTracks{position:relative}
+#lineBands,#lineSeek{position:absolute;width:100%;height:100%;inset:0;margin:0;padding:0;border:none}
+#lineBands{background:var(--field);border-radius:4px}
+#lineSeek{opacity:0;cursor:ew-resize}
+#lineTracks:focus-within{outline:2px solid var(--warm)}
+#lineCursor{position:absolute;top:0;bottom:0;width:2px;background:var(--bright);box-shadow:0 0 0 1px var(--panel)}
+#lineCursor:before{content:'';position:absolute;top:-3px;left:-3px;border-top:6px solid var(--bright);border-inline:4px solid transparent}
+#lineLegend{gap:3px 10px;flex-wrap:wrap}
+#lineLegend button{height:22px;font-size:12px;padding:0 2px;gap:5px}
+#lineLegend button:before{content:'';width:9px;height:9px;background:var(--band);border-radius:3px}
+.lineSide{border-left:1px solid var(--border)}
+#lineScroll{padding:12px 19px 18px;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin}
+.lineRow{justify-content:space-between}
+.lineRow h3{font-size:15px;margin:0}
+#lineMetrics{display:grid;grid-template-columns:1.05fr 1fr 1fr;font-size:12px;color:var(--muted);margin:9px 0 10px;gap:7px}
+#lineMetrics strong{display:block;font-size:clamp(16px,1.34vw,20px);color:var(--bright);margin-top:4px;overflow-wrap:anywhere}
+#lineMetrics div:nth-child(2) strong{color:var(--warm)}
+#lineCompare,#lineAdvice,#linePlaceholder,#lineForm p,#lineMessage{font-size:12px;line-height:1.65;overflow-wrap:anywhere;color:var(--muted)}
+#lineAdvice{margin-top:7px;color:var(--ink);background:var(--subtle);padding:8px 11px;border-radius:9px}
+#lineMessage,#linePlaceholder{color:var(--warm)}
+#lineForm{border-top:1px solid var(--border);padding-top:9px;margin-top:12px}
+.lineFields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 13px;margin:7px 0}
+#lineForm label{display:block;font-size:12px;color:var(--ink)}
+#lineForm input{display:block;font-size:14px;padding:6px 9px;height:32px;margin:3px 0 0;width:100%;background:var(--field);border:1px solid var(--line);text-align:left}
+#lineForm details{border-top:1px solid var(--border);margin-top:12px}
+#lineForm summary{padding-top:11px;font-weight:600;font-size:13px;cursor:pointer}
+#lineForm details[open] summary{margin-bottom:8px}
+#lineTools{flex-wrap:wrap;margin-top:12px}
+#lineTools label{display:flex;align-items:center;gap:6px}
+#lineTools input{width:15px;height:15px;margin:0;padding:0}
+.lineApply{padding:11px 18px;border-top:1px solid var(--border);justify-content:flex-end}
+#lineMessage{margin-right:auto;max-height:65px;overflow:auto}
+#lineArm summary span{display:inline-block;vertical-align:middle;font-weight:400;color:var(--muted);font-size:12px;max-width:55%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-left:8px}
+#lineForm summary{min-height:34px}
+#lineForm details:not([open]){margin-top:8px}
+#lineArm button{color:var(--cool);font-size:13px}
+@media(max-width:850px){
+ #lineBody{display:block;overflow:auto}
+ #lineStage{min-height:clamp(260px,43vw,395px)}
+ .lineSide{border:0;border-top:1px solid var(--border)}
+ #lineScroll{overflow:visible}
+ .lineApply{position:sticky;bottom:0;background:var(--panel)}
+ .lineHead{padding:7px 10px;gap:4px}
+}
+@media(max-width:560px){
+ #linePlayer{padding:10px}
+ #lineName{display:none}
+ .lineControls{gap:4px;flex-wrap:wrap}
+ .lineControls .spacer{display:none}
+ #lineTime{width:100%;margin-top:4px;text-align:right}
+ #lineFlow{gap:4px;padding:7px 4px;font-size:11px}
+ #lineFlow b{font-size:11px}
+ #lineFlow div+div:before{display:none}
+ .lineBadge{display:block;left:8px;top:8px;max-width:calc(100% - 116px);padding:5px 8px;font-size:12px}
+ #lineStep{display:block}
+ #lineView{right:8px;top:8px;padding:3px 7px;font-size:12px}
+ .lineControls button,.lineControls button:not(.primary),.lineControls select{padding:0 6px}
+ #lineLegend{gap:2px 6px}
+ #lineTitle{font-size:16px}
+ #lineImport,#lineExport{padding:0 2px;font-size:12px}
+ #lineScroll{padding:10px 13px}
+}
+/* A and B have stable pallet colours across the queue and replay. */
+#pickModes,#pickRow,#pickQueue{display:flex;align-items:center;gap:4px}
+#pickModes{background:var(--subtle);padding:3px;border-radius:10px;margin-bottom:8px}
+#pickModes button{flex:1;font-size:13px;white-space:nowrap;height:31px;color:var(--muted)}
+#pickModes [aria-pressed=true]{color:var(--bright);background:var(--panel);box-shadow:var(--float);font-weight:600}
+#pickRow{gap:10px;margin-bottom:9px}
+#pickQueue{flex:1;overflow-x:auto;scrollbar-width:thin;position:relative;padding:2px;gap:5px}
+#pickQueue button{flex:1 0 41px;position:relative;background:var(--cool-fill);color:var(--cool);height:27px;font:600 12px var(--mono)}
+#pickQueue button[data-job=B]{background:color-mix(in srgb,#9a71d0 18%,var(--panel));color:var(--bright)}
+#pickQueue .advanced:after{content:'';position:absolute;top:3px;right:3px;background:var(--warm);width:4px;height:4px;border-radius:50%}
+#pickQueue button[aria-pressed=true]{outline:2px solid var(--warm)}
+#pickJump{font-size:12px;flex:none;color:var(--cool);padding:0 6px}
+#pickResult,#pickWhy,#pickA{font-size:12px;line-height:1.55;overflow-wrap:anywhere}
+#pickResult{margin:7px 0;color:var(--green)}
+.pickPair{display:flex;gap:4px 12px;flex-wrap:wrap}
+.pickPair .later{color:var(--warm)}
+#pickWhy{border:1px solid var(--border);border-radius:10px;padding:9px 10px}
+#pickReason{font-size:13px;color:var(--bright)}
+#pickOptions{max-height:102px;overflow:auto;scrollbar-width:thin}
+#pickOptions div{display:grid;grid-template-columns:1fr .9fr 1.25fr 1.25fr;gap:5px;margin-top:6px;color:var(--muted)}
+#pickOptions .picked{color:var(--warm)}
+#pickA{color:var(--ink);margin:2px 0 7px}
+#pickConfig select{width:100%;height:32px;display:block;padding:0 7px;color:var(--bright);background:var(--field);border-radius:7px;border:1px solid var(--line);font-size:13px;margin-top:3px}
+#pickConfig{border-bottom:1px solid var(--border);margin-bottom:9px;padding-bottom:8px}
+#lineLab:has(#pickRow:not([hidden])) #lineAdvice{display:none}
+@media(min-width:851px) and (max-height:760px){
+ #lineLab:has(#pickRow:not([hidden])) #lineFlow{padding-block:5px}
+ #lineLab:has(#pickRow:not([hidden])) #linePlayer{padding-block:9px}
+}
+
+#drill{margin:7px 0 12px;border:1px solid var(--border);border-radius:10px;padding:0 11px;font-size:13px}
+#drill summary{cursor:pointer;font-weight:600;padding:10px 0;color:var(--bright)}
+#drillCount{float:right;color:var(--cool);font-size:12px;font-weight:400}
+#drillActions{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+#drillActions button{font-size:13px;border-radius:7px;background:var(--subtle);min-height:32px}
+#drillActions button:hover:not(:disabled){background:var(--warm-fill);color:var(--warm)}
+#drill p,#drillNotice,#drillLog{font-size:12px;line-height:1.55;overflow-wrap:anywhere}
+#drill p{margin:8px 0 10px;color:var(--muted)}
+#drillNotice:not(:empty){color:var(--warm);margin-top:7px}
+#drillHistory{margin-top:11px}
+#drillHistory h3{font-size:13px}
+#drillLog{max-height:185px;overflow:auto;scrollbar-width:thin}
+#drillLog button{display:block;width:100%;height:auto;text-align:left;padding:7px 9px;margin:4px 0;border-radius:7px;background:var(--field);font-size:12px;line-height:1.55;white-space:normal;overflow-wrap:anywhere}
+#drillLog b,#drillLog span{display:block}
+#drillLog b{color:var(--cool);margin-bottom:2px}
+#drillLog button[aria-current=true]{background:var(--warm-fill)}
+#drillLog button[aria-current=true] b{color:var(--warm)}
+#drillLog span{color:var(--muted);margin-top:2px}
+#drillLog button:hover{box-shadow:inset 0 0 0 1px var(--cool)}
+.lineControls:has(#responseAck:not([hidden])){flex-wrap:wrap}

@@ -1,0 +1,24 @@
+name: Windows checks
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  test-build:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Unit tests
+        run: node --test *.test.js
+      - name: Compile desktop app and verify dependency hashes
+        run: ./desktop/build.ps1
+      - name: Verify Windows package contents
+        run: ./release/package.ps1

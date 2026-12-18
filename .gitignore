@@ -1,0 +1,9 @@
+.local/
+node_modules/
+*.log
+.env*
+Thumbs.db
+/LibRobot.exe
+/media/
+/vendor/pose/pose.task
+/vendor/pose/*.partial

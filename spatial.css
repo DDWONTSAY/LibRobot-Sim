@@ -1,0 +1,57 @@
+#checkRow{display:flex;align-items:center;justify-content:space-between;gap:5px;flex-wrap:wrap;font-size:12px;color:var(--ink);margin:2px 0 9px}
+#checkRow label{display:flex;align-items:center;gap:6px;cursor:pointer}
+#compensate{accent-color:#ff8248;margin:0}
+#forecast{color:var(--green)}
+#forecast.warning{color:var(--warm)}
+#walkInfo[hidden],#positionInfo[hidden]{display:none}
+#walkPlan{padding:6px 9px;background:var(--cool-fill);color:var(--cool);border-radius:6px;font-size:12px;margin-bottom:7px}
+#walkSupport{color:var(--warm)}
+#steps span[data-compensated]{border-style:dashed}
+#machine{position:absolute;inset:0;width:100%;height:100%}
+#axis{display:block;margin:12px 0 0;padding:7px 10px;background:var(--field);font:13px 'Microsoft YaHei',sans-serif;width:100%;color:var(--cool);border:1px solid var(--line);border-radius:7px}
+#links{pointer-events:none}
+#perspective,#viewHint,.spatial .legend,.spatial .tag,#inset[hidden]{display:none}
+.spatial #perspective{display:flex;position:absolute;left:20px;top:69px;gap:5px}
+#perspective button,#stability{background:var(--glass);border:1px solid var(--line)}
+#perspective button{font-size:12px;height:29px;padding:0 10px}
+.spatial #viewHint{display:block;position:absolute;left:50%;transform:translateX(-50%);bottom:19px;font-size:12px;color:var(--muted);pointer-events:none;white-space:nowrap}
+#stability{position:absolute;left:20px;bottom:58px;border-radius:10px;overflow:hidden;width:180px}
+.spatial #stability{bottom:22px}
+#foldBalance{display:flex;align-items:center;justify-content:space-between;width:100%;font-size:13px;font-weight:600;height:38px;color:var(--bright);padding:0 12px}
+#balanceFlag{font-size:12px;font-weight:400}
+#inset{padding:0 12px 9px}
+#supportPlot{display:block;width:100%;background:#101620;border-radius:6px;margin-bottom:6px}
+#inset div{display:flex;justify-content:space-between;line-height:1.9;font-size:12px;color:var(--muted)}
+#inset b{color:var(--bright);font-weight:500;font-variant-numeric:tabular-nums}
+.spatial #joints .core{width:25px;height:25px}
+.spatial .joint:before{width:9px;height:9px;border-width:1.5px;box-shadow:0 0 0 2px #17223495}
+.spatial .joint.receiving:before{background:#ff8846;border-color:#ffdfbe}
+.spatial .joint.active:after{inset:4px}
+.spatial .joint.active:before{background:#ff8846}
+#spatial:disabled{display:none}
+@media(max-width:1150px),(max-height:735px){#stability{left:12px;width:150px}.spatial #perspective{left:14px;top:60px}#supportPlot{height:75px}#inset div{line-height:1.65}.spatial #viewHint{display:none}}
+@media(max-width:680px){.toolbar h2 .icon{display:none}.toolbar{gap:3px}.toolbar .segments button{padding:0 6px}#stability{left:8px;width:126px}.spatial #stability{bottom:8px}#foldBalance{padding:0 6px;font-size:12px;height:30px}#balanceFlag{font-size:10px}#inset{padding:0 6px 5px}#supportPlot{height:52px}#inset div{font-size:10px}.spatial #perspective{top:53px;left:9px}#perspective button{padding:0 6px;height:24px}}
+@media(max-width:510px){#inset{display:none}#foldBalance[aria-expanded=true]+#inset{display:block}.toolbar h2{font-size:12px}.toolbar .segments button{font-size:12px}}
+#worldButton{border:1px solid #407f87;color:var(--green);background:var(--cool-fill);white-space:nowrap;padding:0 14px}
+#worldButton[aria-pressed=true]{color:var(--bright);border-color:#549495}
+#labTools,#labBar,.lab #bodyTools,.lab #stability,.lab #perspective,.lab #viewHint,.lab .legend,.lab #joints,.lab #mesh,.lab .zoom{display:none}
+.lab #labTools{display:flex}
+.lab #labBar{display:flex;position:absolute;bottom:16px;left:18px;right:18px;align-items:center;gap:8px 16px;flex-wrap:wrap;pointer-events:none}
+#destinations{display:flex;gap:4px;pointer-events:auto}
+#destinations button,#rate{font:12px 'Microsoft YaHei',sans-serif;background:var(--glass);border:1px solid var(--line);border-radius:6px;color:var(--cool);height:30px;padding:0 9px;white-space:nowrap}
+#destinations button:hover{border-color:#87e7dd;color:var(--green)}
+#coords{font:13px var(--mono);color:var(--green)}
+#labHint{font-size:12px;color:var(--ink);flex:1;min-width:165px}
+#labHint.warn{color:var(--warm)}
+.lab.following #labBar{background:var(--glass);padding:7px 10px;border-radius:9px}
+.lab.following #labTools{background:var(--glass);padding:5px;border-radius:9px}
+#rate{pointer-events:auto;cursor:pointer;padding:0 4px}
+.lab #scene{cursor:crosshair}
+#worldButton:disabled,#destinations button:disabled{opacity:.5;cursor:default}
+@media(max-width:1190px){.lab #labBar{gap:6px 10px;bottom:10px}.lab #labTools .count{display:none}#coords{font-size:12px}}
+@media(max-width:680px){#worldButton,.work-link{padding:0 7px;font-size:12px;display:flex;align-items:center;height:30px}header{gap:6px;padding:0 9px}header .brand{font-size:18px;gap:5px}header .brand svg{width:22px}#destinations button{padding:0 6px}.lab #labBar{left:10px;right:8px}#labTools h2{font-size:13px}#labTools .segments button{padding:0 4px;font-size:12px}}
+@media(max-width:380px){#labTools h2{display:none}header .brand svg{display:none}#destinations button{padding:0 4px}#destinations{gap:2px}}
+
+@media(max-width:1100px){header .heading{display:none}header{gap:10px}}
+@media(max-width:680px){header{gap:5px}}
+@media(max-width:385px){header .brand{font-size:0}header .brand svg{display:block;width:19px}header .work-link,#worldButton{padding:0 4px}}

@@ -1,0 +1,55 @@
+#editScene{color:var(--green);border-color:#397b72;background:var(--cool-fill);white-space:nowrap;font-size:13px;padding:0 10px}
+#editScene:disabled,#sceneEditor button:disabled,#senseRows button:disabled{opacity:.45;cursor:default}
+#zoneButtons{display:contents}
+#destinations{flex-wrap:wrap}
+#sensing{padding:10px 15px;overflow:auto;min-height:0;font-size:12px;color:var(--ink)}
+.senseHead{font-size:11px;color:var(--muted);margin:1px 0 6px}
+#senseRows>div{display:grid;align-items:center;grid-template-columns:1.2fr 1fr 1fr 56px;gap:3px;border-top:1px solid var(--border);min-height:39px;font-variant-numeric:tabular-nums}
+#senseRows span:first-child{color:var(--bright)}
+#senseRows button{background:var(--cool-fill);border-color:var(--line);color:var(--green);height:26px;font-size:12px}
+#sceneEditor{width:min(990px,96vw);max-height:95dvh;margin:auto;overflow:auto;background:var(--panel);border:1px solid var(--line)}
+#sceneEditor .bar{padding:0 20px;gap:8px;height:60px}
+#sceneEditor .bar:last-child{border-top:1px solid var(--line);border-bottom:0}
+#sceneEditor button:not(.primary){background:var(--subtle);border-color:var(--line);color:var(--ink);font-size:13px}
+#sceneEditor button:not(.primary):hover{background:var(--cool-fill);color:var(--bright)}
+#sceneEditor #removePlan{color:var(--warm)}
+#sceneEditor .primary{flex:0 0 auto;padding:0 20px}
+.planBody{display:grid;grid-template-columns:minmax(0,1fr) 292px;gap:20px;padding:18px 20px 12px}
+#planBoard{display:block;width:100%;border-radius:10px;background:var(--cool-fill);touch-action:none;user-select:none;max-height:64dvh}
+#planBoard text{font:14px 'Microsoft YaHei',sans-serif;fill:#849fb8;text-anchor:middle;pointer-events:none}
+#planBoard [data-index] text{fill:#f0f6ff;font-weight:600}
+#planBoard [data-index]{cursor:grab}
+#planBoard [data-index]:active{cursor:grabbing}
+.planCaption,.planActions{display:flex;align-items:center;justify-content:space-between;gap:6px;margin:10px 0;color:var(--muted);font-size:12px}
+#snapPlan{accent-color:#74ded0;vertical-align:middle}
+#palette,.planFields{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+#planProps h3{margin:5px 0 12px;font-size:14px}
+#palette{margin-bottom:21px}
+.planFields{margin:13px 0 16px;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.planFields label{font-size:12px;color:var(--muted)}
+#planSelect,.planFields input{width:100%;border:1px solid var(--line);background:var(--field);border-radius:6px;color:var(--bright);font-size:14px;height:36px;padding:0 9px}
+.planFields input{margin-top:5px;font-family:var(--mono)}
+.planActions button{flex:1}
+#planInfo{padding:11px;background:var(--ok-fill);color:var(--green);border-radius:8px;font-size:13px;margin:15px 0 8px;line-height:1.6}
+#planInfo.error{background:var(--warm-fill);color:var(--warm)}
+@media(max-width:1010px){.log .segments button{padding:0 6px}.log .bar{padding:0 9px}#labTools h2{display:none}}
+@media(max-width:760px){.planBody{grid-template-columns:1fr;gap:4px;padding:10px}#sceneEditor .bar{padding:0 10px;gap:5px;height:48px}#sceneEditor h2{font-size:14px}#sceneEditor .primary{padding:0 10px}#planBoard{max-height:48dvh}#sceneEditor .bar:last-child{position:sticky;bottom:0;background:var(--panel)}#sceneEditor .count{display:none}#sceneEditor button:not(.primary){font-size:12px;padding:0 5px}#palette{margin-bottom:12px}}
+@media(max-width:500px){#labTools{gap:3px;left:6px;right:6px}#labTools .spacer{display:none}#labTools #editScene{padding:0 5px;font-size:12px}#labTools #rate{padding:0 1px}#labTools .segments button{padding:0 3px}#sensing{padding:8px}}
+#movePart{white-space:nowrap;border-color:#3b77b4;color:var(--cool);background:var(--cool-fill);font-size:13px;padding:0 10px}
+#transfer .bar{gap:7px}
+#transfer .bar:last-child{border-block:1px solid var(--line);padding:8px 16px;height:62px}
+#transfer button:not(.primary){background:var(--cool-fill);border-color:var(--line);font-size:13px}
+#transfer .primary{flex:none;padding:0 16px}
+#transfer button:disabled,#movePart:disabled{opacity:.48;cursor:default}
+.transferBody{padding:16px 22px;display:grid;gap:14px}
+.transferBody label{display:grid;grid-template-columns:78px 1fr;align-items:center;font-size:13px;color:var(--ink)}
+.transferBody select{color:var(--bright);background:var(--field);border:1px solid var(--line);border-radius:6px;font-size:14px;height:36px;padding:0 7px}
+.partCard{display:flex;gap:16px;align-items:center;padding:12px 16px;background:linear-gradient(120deg,#193756,#18232f);border-radius:10px}
+.partCard strong{font-size:16px}
+.partCard small{display:block;margin-top:5px}
+#transfer small,#planProps small{line-height:1.6;color:var(--muted)}
+#partPlan{white-space:pre-line;line-height:1.8;color:var(--green);background:var(--ok-fill);padding:10px 15px;border-radius:8px}
+#partPlan.error{color:var(--warm);background:var(--warm-fill)}
+@media(max-width:1300px){#labTools .count{display:none}#labTools{gap:6px}}
+@media(max-width:760px){#labTools h2{display:none}#labTools #movePart{font-size:12px;padding:0 5px}}
+@media(max-width:400px){#labTools{flex-wrap:wrap;justify-content:center}#labTools #editScene,#labTools #movePart{padding:0 3px}#labTools .segments button{font-size:11px;min-width:24px;padding:0 2px}#transfer .bar:last-child{padding:8px}#transfer .primary{padding:0 7px}}

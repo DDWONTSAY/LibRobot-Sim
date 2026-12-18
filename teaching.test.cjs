@@ -1,0 +1,64 @@
+'use strict';
+const {chromium}=require('playwright'),assert=require('node:assert/strict'),path=require('node:path'),{pathToFileURL}=require('node:url');
+(async()=>{
+  const noGL=!!process.env.NO_GL;
+  const browser=await chromium.launch({channel:'msedge',headless:true,args:noGL?['--disable-webgl']:[]});
+  try{
+    const p=await browser.newPage({viewport:{width:1440,height:950}}),errors=[];
+    p.on('pageerror',e=>{console.error(e);errors.push(e.message)});
+    p.on('dialog',d=>d.accept());
+    p.setDefaultTimeout(15000);
+    const click=id=>p.click('#'+id);
+    const shot=name=>p.screenshot({path:'.local/'+name+(noGL?'-2d':'')+'.png'});
+    await p.goto(pathToFileURL(path.resolve('index.html')).href);
+    await click('worldButton');await click('teachOpen');
+    assert.equal(await p.locator('#teachRows tr').count(),3);
+    assert.ok(await p.isDisabled('#teachStage'));
+    await click('teachTest');await p.waitForFunction(()=>!$('teachApprove').disabled);
+    console.log(await p.textContent('#teachPlan'));
+    assert.equal(await p.evaluate(()=>terminal.parts[0].at),'工作台');
+    await shot('teaching');
+    await click('teachApprove');await click('teachAdd');
+    assert.ok(await p.isDisabled('#teachStage'));
+    await p.locator('#teachRows input').fill('0.5');
+    await p.getByLabel('第 4 步上移').click();
+    await click('teachTrace');
+    const download=p.waitForEvent('download');await click('teachSave');
+    const file=await (await download).path();await click('teachSample');
+    await p.setInputFiles('#teachFile',file);await p.waitForFunction(()=>$('teachRows').rows.length===4);
+    assert.ok(await p.isDisabled('#teachStage'));
+    assert.match(await p.textContent('#teachPoints'),/归一化/);
+    await click('teachTest');await p.waitForFunction(()=>!$('teachApprove').disabled);
+    await click('teachApprove');await click('teachStage');
+    assert.equal(await p.inputValue('#commandText'),'左手抓取蓝件，交给右手，保持0.5秒，放到A区');
+    assert.ok(await p.evaluate(()=>!terminal.active));
+    await p.selectOption('#rate','12');await click('execute');
+    await p.waitForFunction(()=>terminal.status==='done',null,{timeout:70000});
+    const outcome=await p.evaluate(()=>[terminal.parts[0].at,terminal.report().teaching?.trial.indices]);
+    assert.deepEqual(outcome,['A区',[0,1,2,3]]);
+    const trace=p.waitForEvent('download');await click('saveTrace');
+    const log=JSON.parse(require('node:fs').readFileSync(await (await trace).path(),'utf8'));
+    assert.equal(log.terminal.teaching.trial.text,log.terminal.source);
+    assert.equal(log.terminal.teaching.draft.evidence.pose.wrists,undefined);
+    await p.goto(pathToFileURL(path.resolve('observe.html')).href);
+    await click('track');await click('start');await p.waitForFunction(()=>demoTime>2.8);
+    await click('finish');await click('savePoints');await click('toTeach');
+    await p.waitForSelector('#teachModal[open]');
+    assert.equal(await p.locator('#teachRows tr').count(),2);
+    assert.match(await p.textContent('#teachPoints'),/归一化/);
+    assert.ok(await p.isDisabled('#teachTest'));
+    await p.getByLabel('左区操作点').selectOption('工作台');
+    await p.getByLabel('右区操作点').selectOption('A区');
+    await p.getByLabel('第 1 步动作').selectOption('pick');
+    await p.getByLabel('第 2 步动作').selectOption('place');
+    await p.getByLabel('第 2 步手别').selectOption('0');
+    await click('teachTest');await p.waitForFunction(()=>!$('teachApprove').disabled);
+    for(const width of [1024,768,390,320]){
+      await p.setViewportSize({width,height:760});
+      assert.ok(await p.evaluate(()=>$('teachModal').scrollWidth<innerWidth&&$('teachStage').getBoundingClientRect().bottom<=$('teachModal').getBoundingClientRect().bottom),'overflow '+width);
+    }
+    await shot('teaching-small');
+    assert.deepEqual(errors,[]);
+    console.log('Teaching UI pass',noGL?'2D':'3D');
+  }finally{await browser.close()}
+})().catch(e=>{console.error(e);process.exitCode=1});

@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="zh-CN">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LibRobot · 现场分析</title>
+<link rel="stylesheet" href="style.css"><link rel="stylesheet" href="observe.css"><link rel="stylesheet" href="minimal.css"><link rel="stylesheet" href="appearance.css">
+<script src="appearance.js"></script>
+</head>
+<body class="observation">
+<header><a href="index.html" class="brand"><svg viewBox="0 0 42 38" aria-hidden="true"><path fill="currentColor" d="M1 9 18 0v8L8 14v10l10 6v8L1 29zm40 0L24 0v8l10 6v10l-10 6v8l17-9zM21 11l8 4.5v8L21 28l-8-4.5v-8z"/></svg>LibRobot</a><span class="heading">现场分析</span><div class="spacer"></div>
+<span class="online"><b class="led"></b>本机处理 · 无音频</span><a class="work-link" href="workcell.html">工业作业</a><button id="themeSwitch" type="button" aria-label="切换外观"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="moon" d="M21 13a9 9 0 0 1-10-10 9.1 9.1 0 1 0 10 10Z"/><g class="sun"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></g></svg></button>
+  </header>
+<div class="desk">
+<div class="intro"><div><h1>工位视频分析</h1><p>固定机位，框选观察区。在工位处于基准状态时开始采样。</p></div>
+<div class="tools"><button id="demo">示例工位</button><button id="openFile">打开录像</button><input type="file" id="file" accept="video/*" hidden>
+<button id="connect">连接摄像头</button><select id="devices" aria-label="视频采集设备" hidden></select><button id="disconnect" hidden>断开设备</button></div></div>
+<div class="grid">
+<section class="panel feed">
+<div class="bar"><h2 id="source">示例工位</h2><div class="spacer"></div><b id="status" role="status">预览</b><time id="clock">0.0 s</time></div>
+<div id="stage"><div id="image"><canvas id="view" width="960" height="540"></canvas><canvas id="skeleton" aria-hidden="true"></canvas><div id="areas"></div></div></div>
+<video id="video" playsinline muted hidden></video>
+<div class="controls"><button id="start" class="primary">开始分析</button><button id="pause" disabled>暂停</button><button id="finish" disabled>结束</button>
+<button id="mark" disabled>标记周期</button><input type="range" id="seek" aria-label="录像时间" min="0" max="1" value="0" step=".01" hidden></div>
+<p id="message" role="status">示例每 4 秒运行一轮。开始分析后观察出料区的触发记录。</p>
+</section>
+<section class="panel config">
+<div class="bar"><h2>观察区设置</h2><div class="spacer"></div><button id="restore">恢复默认</button></div>
+<div class="in">
+<label class="tracking"><span><input id="track" type="checkbox"> 骨架与双腕轨迹</span><small id="poseState" role="status">本机识别 · 可选</small></label>
+<div id="regions"></div>
+<datalist id="zoneOptions"></datalist><div id="bindings"><input list="zoneOptions" aria-label="左区物料或位置" maxlength="32" placeholder="左区物料"><input list="zoneOptions" aria-label="右区物料或位置" maxlength="32" placeholder="右区物料"><input list="zoneOptions" aria-label="出料区物料或位置" maxlength="32" placeholder="出料位置"></div>
+<p>选区后在画面上拖框。可填物料名称或选择作业域编号。百分比为相对首帧的变化面积。</p>
+<label>触发阈值 <input type="range" id="threshold" min="2" max="80" value="12"><output id="percent">12%</output></label>
+<label>周期起点<select id="trigger"><option value="2">出料区进入变化</option><option value="0">左区进入变化</option><option value="1">右区进入变化</option><option value="-1">仅人工标记</option></select></label>
+<label>标准周期<input id="reference" type="number" min="0.001" step="any" placeholder="未设置"><select id="unit"><option value="s">秒</option><option value="mod">MOD</option></select></label>
+<p id="refNote">1 MOD = 0.129 秒。也可从工业作业带入当前作业标准。</p>
+<div class="tools"><button id="saveConfig">保存区域</button><button id="loadConfig">载入区域</button><input id="configFile" type="file" accept=".json" hidden></div>
+</div></section>
+</div>
+<section class="panel trackingPanel" id="interactions" hidden>
+<div class="bar"><h2>双腕进区复核</h2><small id="method"></small><div class="spacer"></div><button id="toTeach" hidden>生成示教草案</button><button id="wristCSV">进区 CSV</button></div>
+<div class="trackingGrid">
+<div><div id="quality"></div><p id="qualityNote"></p>
+<label><input type="checkbox" id="savePoints"> 导出记录时包含双腕坐标</label>
+<p>按人体左右区分。连续两次入框记一次，低可见度与检测到多人时不连线。进入物料框不能证明抓取或装配成功。</p></div>
+<div><div class="scroll"><table><thead><tr><th>计入</th><th>手别</th><th>区域 / 关联</th><th>起点</th><th>末次可见</th><th>时长</th></tr></thead><tbody id="visits"></tbody></table></div><div id="visitPages" hidden><button id="older">较早</button><span id="pageNum"></span><button id="newer">较新</button></div></div>
+</div></section>
+<div class="metrics">
+<div><span>有效采样</span><b id="elapsed">—</b></div><div><span>候选周期</span><b id="count">0</b></div>
+<div><span>平均周期</span><b id="mean">—</b></div><div><span>均值 − 标准</span><b id="delta">—</b></div>
+<div><span>左右区同时变化</span><b id="overlap">—</b></div><div><span>三区静默</span><b id="quiet">—</b></div>
+</div>
+<section class="panel">
+<div class="bar"><h2>周期复核</h2><div class="spacer"></div><button id="toIE" hidden>送往 IE</button><button id="csv">导出 CSV</button><button id="json">导出记录</button></div>
+<div class="review">
+<div><div class="scroll"><table><thead><tr><th>序号</th><th>起止 / s</th><th>周期</th><th>左区</th><th>右区</th><th>出料区</th><th>重叠</th><th>偏差</th></tr></thead><tbody id="cycles"></tbody></table></div>
+<p id="hint">同一连续采样段内，相邻两个有效标记之间计一个周期。</p></div>
+<div><strong>起点标记</strong><div id="markers"></div></div>
+</div></section>
+<details><summary>设备接入与数据边界</summary>
+<p>启用骨架后，摄像头或录像使用本机模型估计肩、肘、腕、髋、膝和踝。单人正面或斜前方、双腕清晰可见时更合适。纯俯拍和手部特写可关闭骨架，仅采集区域变化。示例的骨架是预设坐标。</p>
+<p>填写三个物料或位置名称后开始分析。结束后可导出记录并在工业作业的「IE 分析」中导入。由工位带入标准时可直接送回原作业。结束后可翻页复核腕部明细，取消勾选会在 IE 对照中排除该次记录。导出保留复核状态。</p>
+<p>可选系统识别的摄像头、USB 采集卡或虚拟摄像头。网络监控可通过厂商客户端的虚拟摄像头输出，或导出本机可播放的 MP4、WebM 录像。当前不直连 RTSP。只接入有权使用的画面，尽量只拍摄工位。暂停实时采样仍保留预览，结束或断开会关闭采集。</p>
+<p>图像与首帧比较，持续变化约 0.1 秒才切换状态。避免镜头抖动、自动曝光及大幅光照变化。左右区仅指画面区域，静默、变化和周期数不能直接认定为人员等待、实际手部动作或合格产量。程序不识别人脸、不推断个人绩效或自动生成 MOD 代码。</p>
+<p>录像按媒体时间采样，采样期间锁定拖动。分析结束后可拖动复核并补标。间隔超过 0.65 秒划为断点，不跨断点计时。CSV 为周期与全段统计，JSON 包含参数、标记和时间段，mask 中 1、2、4 分别表示左、右、出料区，可相加。离开页面前请导出。</p></details>
+</div><script src="mod.js"></script><script src="observe.js"></script><script src="wrist.js"></script><script src="pose-ui.js"></script><script src="observe-ui.js"></script></body></html>

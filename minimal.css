@@ -1,0 +1,244 @@
+/* Shared navigation and surface treatment for the three workspaces. */
+
+@media(min-width:901px){
+  :root{--header:60px;--pad:16px;--gap:12px}
+  header{gap:16px}
+  header .brand{font-size:21px;gap:9px}
+  header .brand svg{width:28px}
+  .heading{font-size:14px;letter-spacing:0;padding-left:16px}
+}
+header{background:var(--bg)}
+header .work-link,header #worldButton,header nav :is(button,a),header nav #observeLink{
+  background:transparent;color:var(--ink);border-color:transparent;border-radius:6px
+}
+header :is(.work-link,#worldButton):hover,header nav :is(button,a):hover{
+  color:var(--bright);background:var(--subtle);border-color:transparent
+}
+header nav button[aria-pressed=true],header #worldButton[aria-pressed=true]{background:var(--subtle);color:var(--bright);border-color:transparent}
+.panel{border-radius:10px}
+#guide[open]{display:flex;flex-direction:column;width:min(560px,94vw);max-height:88dvh}
+#guide .bar{flex:none}
+#guide article{overflow:auto;overscroll-behavior:contain;font-size:14px}
+#guide h3{color:var(--bright);font-size:16px;margin:20px 0 6px}
+#guide p{margin:8px 0 12px}
+#starter{display:flex;gap:8px;flex-wrap:wrap}
+#starter button{padding:0 12px;height:34px;color:var(--warm)}
+.led{box-shadow:none}
+.observation .brand:before{display:none}
+.observation .metrics{gap:1px;background:var(--border);border:1px solid var(--border);border-radius:9px;overflow:hidden}
+.observation .metrics div{background:var(--panel);border:0;border-radius:0}
+
+/* The robot is unobstructed until the operator asks for diagnostic layers. */
+.console .timer,.console .viewport:not(.lab):before,#bodyTools h2,#bodyTools .count,
+.spatial.clean #joints,.spatial #viewHint,#annotations,.console .dock h2{display:none}
+.console .viewport:not(.lab){background:radial-gradient(ellipse at 50% 45%,#212730,#14181e 76%)}
+.spatial #annotations{display:inline-flex;color:var(--ink);padding:0 10px;font-size:13px}
+#annotations[aria-pressed=true]{background:var(--hover);color:var(--bright)}
+#bodyTools .segments,.console .zoom,#stability{background:var(--glass);border-color:var(--border)}
+#chestWarning:not([hidden]){position:absolute;left:12px;bottom:73px;pointer-events:none;max-width:calc(100% - 80px);padding:8px 11px;font-size:13px;border:1px solid #b46840;color:var(--warm);background:var(--warm-fill);border-radius:7px}
+#chestWarning:before{content:'⚠ ';font-weight:700}
+#chestWarning:not([hidden])~#stability:has(#inset:not([hidden])){bottom:115px}
+.viewport:not(.arm-detail) #rear{display:none}
+.console .viewport{container-type:inline-size}
+#armView{height:30px;padding:0 6px;background:var(--panel);color:var(--bright);border:1px solid var(--line);border-radius:6px;font:inherit;font-size:13px;cursor:pointer}
+#armView:focus-visible,#mission select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+#armReadout:not([hidden]){position:absolute;bottom:18px;left:18px;display:flex;align-items:center;gap:12px;font-size:13px;color:var(--muted);padding:9px 12px;background:var(--glass);border:1px solid var(--border);border-radius:8px;pointer-events:none}
+#legReadout:not([hidden]){position:absolute;bottom:14px;left:14px;display:grid;grid-template-columns:auto auto;gap:5px 14px;color:var(--muted);padding:9px 12px;background:var(--glass);border:1px solid var(--border);border-radius:8px;pointer-events:none;font-size:12px;font-variant-numeric:tabular-nums}
+#legReadout b{color:var(--bright);display:inline-block;text-align:right;min-width:6ch;font:13px var(--mono)}
+#legReadout [data-contact=true]{color:var(--green)}
+#legReadout [data-contact=false]{color:var(--warm)}
+@container (max-width:610px){
+  #legReadout:not([hidden]){bottom:6px;left:8px;font-size:11px;gap:3px 8px;padding:6px}
+}
+#armReadout b{display:inline-block;min-width:6ch;text-align:right;color:var(--bright);font:14px var(--mono)}
+.arm-detail #stability,#joints button[hidden]{display:none}
+#foldBalance{white-space:nowrap;gap:4px;padding-inline:7px}
+@media(max-width:680px){
+  #armView{height:25px;padding:0 3px;font-size:12px}
+  #armReadout:not([hidden]){bottom:8px;left:8px;font-size:12px;padding:6px 8px}
+}
+#perspective button{background:transparent;border-color:transparent;color:var(--muted)}
+#perspective button:hover,#annotations:hover{background:var(--hover);color:var(--bright)}
+@container (min-width:690px){
+  .spatial #perspective{top:23px;left:14px}
+}
+@container (min-width:560px) and (max-width:689px){
+  .spatial #perspective{top:64px;left:14px}
+}
+#foldBalance:after{content:'⌃';color:var(--muted)}
+#foldBalance[aria-expanded=true]:after{content:'⌄'}
+.console .bar .segments{background:none;border:0;padding:0;gap:5px}
+.console .bar .segments button{height:34px}
+.control:has(#commandTab[aria-pressed=true]) :is(#previous,#next){display:none}
+#phrases{margin:9px 0}
+#phrases button{background:var(--subtle);color:var(--ink);border:0}
+#syntax,#toggleLog{color:var(--ink)}
+#syntax:hover,#toggleLog:hover{color:var(--bright)}
+#commandText{background:var(--field);border-color:var(--border)}
+.queueTitle{display:flex;align-items:center;justify-content:space-between;margin:14px 0 4px;font-weight:600}
+#queueCount{font-variant-numeric:tabular-nums;font-size:12px;font-weight:400;color:var(--muted)}
+#queueProgress{flex:none;width:100%;height:4px;border:0;appearance:none}
+#queueProgress::-webkit-progress-bar{background:var(--hover);border-radius:2px}
+#queueProgress::-webkit-progress-value{background:#73d9bd;border-radius:2px}
+.console #steps span.complete{color:var(--green)}
+.console #steps span.complete:after{content:'✓';margin-left:auto}
+.console #steps span.current{color:var(--warm)}
+.console #steps span b{min-width:3ch}
+#compileHint{margin-top:4px}
+#execProgress{font-variant-numeric:tabular-nums}
+.console #steps{display:block;max-height:115px}
+.console #steps span{display:flex;align-items:baseline;gap:14px;padding:8px 10px;border:0;border-radius:6px;background:none;font-size:14px;color:var(--ink)}
+.console #steps span b{font:12px var(--mono);color:var(--muted)}
+.console #steps span.current{background:var(--warm-fill)}
+.console #steps span.complete{background:none}
+.console #steps span:is(.current,.complete) b{color:inherit}
+.console .log.folded>:not(.bar){display:none}
+.console .log.folded{height:auto;min-height:50px}
+.log.folded .bar{height:100%;border:0}
+.console .dock{padding:12px 16px}
+#presets button{background:none;border-color:transparent}
+#presets button:hover{background:var(--subtle)}
+#presets button[aria-pressed=true]{background:var(--warm-fill);color:var(--warm);border-color:transparent}
+@media(min-width:901px){
+  .console main:has(.log.folded){grid-template-rows:minmax(0,1fr) auto;grid-template-areas:"view ctrl" "dock log"}
+  .console .control{min-height:0;overflow:auto;scrollbar-width:thin}
+  .console main:has(.log.folded) .control{display:flex;flex-direction:column}
+  .control .bar,.control .details{flex:none}
+  main:has(.log.folded) #commandPanel:not([hidden]){display:flex;flex-direction:column;flex:1;min-height:0}
+  main:has(.log.folded) #steps{flex:1;min-height:78px;max-height:none}
+  main:has(.log:not(.folded)) .control{max-height:calc(100dvh - var(--header) - 190px)}
+  main:has(.log:not(.folded)) #steps{max-height:83px}
+}
+@media(min-width:901px) and (min-height:821px){
+  main:has(.log.folded) #commandPanel{padding:22px}
+  main:has(.log.folded) #commandText{height:100px}
+  main:has(.log.folded) .queueTitle{margin-top:24px}
+  main:has(.log.folded) #steps span{padding-block:11px}
+}
+@media(max-width:900px){
+  .console .log.folded{align-self:start;width:100%}
+}
+@media(max-width:680px){
+  .console .dock{padding:7px}
+  .spatial #annotations{padding:0 4px;font-size:12px}
+  .console .log .bar{padding:0 6px}
+  .console .log .segments button,#toggleLog{padding:0 5px;font-size:12px}
+  #foldBalance:after{display:none}
+}
+
+/* Camera presets and live joint readouts */
+.spatial #perspective{align-items:center;gap:2px;padding:3px;border:1px solid var(--border);border-radius:9px;background:var(--glass)}
+#perspective #armView{margin-right:4px;background:var(--subtle);border-color:var(--line)}
+#perspective button[aria-pressed=true]{color:var(--bright);background:var(--hover)}
+#neckAxes:not([hidden]){display:flex;position:absolute;bottom:16px;left:50%;transform:translateX(-50%);padding:4px;border:1px solid var(--line);border-radius:9px;background:var(--glass);gap:2px}
+#neckAxes button{height:38px;padding:0 14px;color:var(--muted);background:transparent;border:0;font-size:13px;white-space:nowrap}
+#neckAxes b{display:inline-block;text-align:right;min-width:6ch;color:var(--bright);font:14px var(--mono)}
+#neckAxes button:hover,#neckAxes [aria-pressed=true]{background:var(--line);color:var(--bright)}
+#neckAxes [aria-pressed=true] b{color:var(--warm)}
+@container(max-width:620px){
+  #neckAxes:not([hidden]){left:8px;bottom:9px;transform:none}
+  #neckAxes button{font-size:11px;flex-direction:column;gap:1px;padding:3px 8px;height:42px}
+  #neckAxes b{display:block;font-size:12px;text-align:center}
+  #perspective button{padding:0 6px}
+}
+@container(max-width:360px){
+  #perspective button{padding:0 4px;font-size:11px}
+  .spatial #perspective{left:8px}
+}
+/* Keep the industrial stage tools clear of the workstation and the timeline. */
+.industrial .stage{background:radial-gradient(ellipse at 50% 38%,#2a323d,#151a21 78%);container-type:inline-size}
+.industrial #workspace .stageBar{inset:14px 15px auto;gap:8px}
+.industrial #space{font-size:12px;font-weight:500;background:var(--glass);color:var(--ink);border:1px solid var(--border);border-radius:6px;padding:7px 10px;max-width:min(26%,220px);overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.industrial #views{padding:3px;border-color:var(--line);background:var(--glass)}
+.industrial #views button{height:28px}
+.industrial #views [aria-pressed=true]{background:var(--hover)}
+.industrial #viewScale:not([hidden]){position:absolute;top:50%;right:15px;transform:translateY(-50%);display:grid;border:1px solid var(--line);border-radius:9px;background:var(--glass);overflow:hidden}
+#viewScale button{padding:0;width:44px;height:35px;border:0;background:transparent;color:var(--ink);font-size:18px;border-radius:0}
+#viewScale #homeView{border-block:1px solid var(--border);font:12px var(--mono)}
+#viewScale button:hover{background:var(--hover);color:var(--bright)}
+#stageStatus:not([hidden]){position:absolute;top:16px;left:50%;transform:translateX(-50%);background:var(--warm-fill);border:1px solid var(--warm-line);border-radius:6px;color:var(--warm);font-size:12px;padding:6px 10px;pointer-events:none;white-space:nowrap}
+.industrial .stage:has(#stageStatus:not([hidden])) #hint{display:none}
+.industrial #workspace .stage:has(#measure:not([hidden])) #stageStatus{display:none}
+.industrial #steps .workrow{grid-template-columns:28px minmax(0,1fr) auto}
+.industrial #steps .workrow.current{background:var(--warm-fill);border-color:var(--warm-line)}
+.industrial #steps .workrow.current span{color:var(--warm)}
+.industrial #steps .workrow em{font-variant-numeric:tabular-nums}
+.industrial #workspace .note{background:var(--field);border-top:1px solid var(--border)}
+.industrial .stage button:focus-visible,#neckAxes button:focus-visible,#perspective button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+@media(min-width:1101px){
+  .industrial header nav{gap:7px;margin-left:8px}
+  .industrial header nav :is(button,a),.industrial header nav #observeLink{align-self:center;height:35px;display:flex;align-items:center;padding:0 12px}
+}
+@container(max-width:780px){
+  .industrial #space{display:none}
+  #stageStatus:not([hidden]){top:auto;bottom:12px}
+
+}
+@container(max-width:530px){
+  .industrial #workspace .stageBar{inset:8px 8px auto;gap:3px}
+  .industrial #workspace #views button{padding:0 7px;font-size:12px}
+  .industrial #viewScale:not([hidden]){right:7px}
+  #viewScale button{width:35px;height:30px;font-size:15px}
+  #viewScale #homeView{font-size:11px}
+  #stageStatus:not([hidden]){top:auto;bottom:8px;left:50%;font-size:11px;padding:5px 6px}
+  .industrial .stage:has(#stageStatus:not([hidden])) .hand{display:none}
+  .industrial #handFocus:not([hidden]){width:calc(100% - 18px);top:50px;left:9px;display:flex;gap:6px;align-items:center;padding:5px 7px;justify-content:space-between}
+  .industrial #handFocus div{display:grid;gap:1px;margin:0;text-align:center}
+  .industrial #handFocus i{display:none}
+  .industrial #handFocus small{text-align:center}
+  .industrial .stage:has(#handFocus:not([hidden])) #limitMessage{top:auto;bottom:43px}
+}
+
+/* Industrial inspection uses a dedicated camera, outside the live stage. */
+#checkCell{color:var(--ink);font-size:12px;height:28px;border:1px solid var(--line);border-radius:6px;background:var(--subtle);padding:0 10px;gap:0}
+#checkCell:enabled:hover,#cellAudit button:enabled:hover{background:var(--hover);color:var(--bright)}
+@container(max-width:930px){
+  .industrial #workspace #space{max-width:16%}
+  .industrial #workspace #stageStatus:not([hidden]){top:auto;bottom:8px}
+}
+@container(max-width:410px){
+  .industrial #workspace .stageBar :is(#kinematics,#checkCell){padding:0 5px;white-space:nowrap}
+  .industrial #workspace #views button{padding:0 5px}
+  #checkCell span{display:none}
+}
+#cellAudit [hidden]{display:none}
+#cellAudit[open]{width:min(910px,96vw);max-height:94dvh;display:flex;flex-direction:column;background:var(--panel);font-size:13px}
+#cellAudit .auditBar{display:flex;align-items:center;gap:12px;flex:none}
+#cellAudit>.auditBar{padding:12px 18px;border-block:1px solid var(--border)}
+#cellAudit h2{font-size:16px}
+#cellAudit :is(button,select):focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+#cellAudit button:not(.segments button,#auditSteps button){border:1px solid var(--line);border-radius:6px;color:var(--bright);padding:0 11px;height:32px}
+#cellAudit #auditClose{font-size:16px}
+#cellAudit #auditSave:enabled{background:#e98a59;color:#191715;font-weight:600}
+#auditSource,#auditPause,#auditMain p,#auditLocation{font-size:12px;color:var(--muted);line-height:1.6}
+#auditMain{padding:16px 18px 0;overflow:auto;overscroll-behavior:contain}
+#auditMain p{margin:13px 0}
+#auditStatus{font-size:14px;margin:15px 0;color:var(--bright)}
+#auditStatus.flagged,#auditSteps b{color:var(--warm)}
+#auditResults:not([hidden]){display:grid;grid-template-columns:minmax(188px,29%) minmax(0,1fr);gap:16px}
+#auditSteps{overflow:auto;max-height:clamp(260px,51vh,446px);display:flex;flex-direction:column;gap:4px}
+#auditSteps button{transition:none;display:grid;grid-template-columns:24px minmax(0,1fr) auto;gap:6px;align-items:center;flex:none;text-align:left;font-size:13px;padding:10px 9px;border:1px solid var(--border);border-radius:6px;color:var(--ink)}
+#auditSteps small,#auditSteps b{font:12px var(--mono)}
+#auditSteps small{color:var(--muted)}
+#auditSteps span,#auditTime{overflow-wrap:anywhere}
+#auditSteps [aria-pressed=true]{background:var(--warm-fill);border-color:#a86540;color:var(--warm)}
+#auditView{position:relative;background:radial-gradient(ellipse,#2e3946,#101419);border-radius:8px;height:clamp(188px,39vh,360px);overflow:hidden}
+#auditCanvas{display:block;width:100%;height:100%;touch-action:none}
+#auditMode,#auditZoom{position:absolute;top:9px;font-size:12px;background:var(--glass)}
+#auditMode{left:9px;padding:5px 8px;border-radius:4px;color:var(--ink);pointer-events:none}
+#auditZoom{right:9px}
+#auditPin{position:absolute;width:24px;height:24px;border:2px solid #ff8742;border-radius:50%;box-shadow:0 0 0 1px #291605,0 0 0 5px #ff824533,inset 0 0 0 1px #291605;transform:translate(-50%,-50%);pointer-events:none}
+#auditPin::after{content:'';position:absolute;inset:8px;border-radius:50%;background:white;box-shadow:0 0 0 1px #332114}
+#auditTime{margin:10px 0 5px;font-variant-numeric:tabular-nums}
+#auditPairs{width:100%;height:34px;border:1px solid var(--line);border-radius:6px;padding:0 6px;background:var(--subtle);color:var(--bright);font-size:13px;margin-bottom:6px}
+#auditLocation{font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+@media(max-width:680px){
+  #cellAudit>.auditBar{padding:8px 11px}
+  #auditMain{padding:10px 10px 0}
+  #auditMain .auditBar{flex-wrap:wrap;gap:5px}
+  #auditResults:not([hidden]){grid-template-columns:minmax(0,1fr);gap:8px}
+  #auditSteps{flex-direction:row;max-height:80px}
+  #auditSteps button{grid-template-columns:auto minmax(0,1fr) auto;max-width:72vw;padding:7px}
+  #auditView{height:clamp(175px,30dvh,260px)}
+  #auditStatus{margin:8px 0}
+}

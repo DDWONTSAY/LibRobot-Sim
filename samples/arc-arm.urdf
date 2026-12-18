@@ -1,0 +1,40 @@
+<?xml version="1.0"?>
+<robot name="Arc 04 · 四轴机械臂">
+  <material name="porcelain"><color rgba=".89 .91 .93 1"/></material>
+  <material name="carbon"><color rgba=".19 .22 .27 1"/></material>
+  <material name="orange"><color rgba="1 .45 .17 1"/></material>
+  <link name="base">
+    <visual><origin xyz="0 0 .028"/><geometry><cylinder radius=".185" length=".056"/></geometry><material name="carbon"/></visual>
+    <visual><origin xyz="0 0 .082"/><geometry><cylinder radius=".142" length=".060"/></geometry><material name="porcelain"/></visual>
+    <visual><origin xyz="0 0 .118"/><geometry><cylinder radius=".137" length=".012"/></geometry><material name="orange"/></visual>
+  </link>
+  <link name="turret">
+    <visual><origin xyz="0 0 .024"/><geometry><cylinder radius=".132" length=".048"/></geometry><material name="carbon"/></visual>
+    <visual><origin xyz="0 0 .09"/><geometry><box size=".154 .16 .12"/></geometry><material name="porcelain"/></visual>
+    <visual><origin xyz="0 0 .15" rpy="1.5708 0 0"/><geometry><cylinder radius=".082" length=".19"/></geometry><material name="carbon"/></visual>
+    <visual><origin xyz="0 0 .15" rpy="1.5708 0 0"/><geometry><cylinder radius=".047" length=".196"/></geometry><material name="orange"/></visual>
+  </link>
+  <joint name="底座旋转" type="continuous"><parent link="base"/><child link="turret"/><origin xyz="0 0 .124"/><axis xyz="0 0 1"/></joint>
+  <link name="upper">
+    <visual><origin xyz="0 0 .21"/><geometry><cylinder radius=".064" length=".36"/></geometry><material name="porcelain"/></visual>
+    <visual><origin xyz="0 0 .11"/><geometry><cylinder radius=".065" length=".015"/></geometry><material name="orange"/></visual>
+    <visual><origin xyz="0 0 .42" rpy="1.5708 0 0"/><geometry><cylinder radius=".082" length=".165"/></geometry><material name="carbon"/></visual>
+    <visual><origin xyz="0 0 .42" rpy="1.5708 0 0"/><geometry><cylinder radius=".061" length=".175"/></geometry><material name="porcelain"/></visual>
+    <visual><origin xyz="0 0 .42" rpy="1.5708 0 0"/><geometry><cylinder radius=".043" length=".181"/></geometry><material name="orange"/></visual>
+  </link>
+  <joint name="肩部俯仰" type="revolute"><parent link="turret"/><child link="upper"/><origin xyz="0 0 .15" rpy="0 -.42 0"/><axis xyz="0 1 0"/><limit lower="-1.05" upper="1.22" effort="25" velocity="2"/></joint>
+  <link name="lower">
+    <visual><origin xyz=".21 0 0" rpy="0 1.5708 0"/><geometry><cylinder radius=".051" length=".36"/></geometry><material name="porcelain"/></visual>
+    <visual><origin xyz=".32 0 0" rpy="0 1.5708 0"/><geometry><cylinder radius=".052" length=".04"/></geometry><material name="carbon"/></visual>
+    <visual><origin xyz=".418 0 0"/><geometry><cylinder radius=".062" length=".128"/></geometry><material name="carbon"/></visual>
+    <visual><origin xyz=".418 0 .026"/><geometry><cylinder radius=".063" length=".017"/></geometry><material name="orange"/></visual>
+  </link>
+  <joint name="肘部俯仰" type="revolute"><parent link="upper"/><child link="lower"/><origin xyz="0 0 .42" rpy="0 .32 0"/><axis xyz="0 1 0"/><limit lower="-1.2" upper="1.12" effort="15" velocity="2"/></joint>
+  <link name="tool">
+    <visual><origin xyz="0 0 .05"/><geometry><cylinder radius=".029" length=".20"/></geometry><material name="porcelain"/></visual>
+    <visual><geometry><box size=".122 .072 .045"/></geometry><material name="orange"/></visual>
+    <visual><origin xyz=".046 0 -.05"/><geometry><box size=".023 .045 .072"/></geometry><material name="carbon"/></visual>
+    <visual><origin xyz="-.046 0 -.05"/><geometry><box size=".023 .045 .072"/></geometry><material name="carbon"/></visual>
+  </link>
+  <joint name="末端伸缩" type="prismatic"><parent link="lower"/><child link="tool"/><origin xyz=".418 0 -.115"/><axis xyz="0 0 -1"/><limit lower="0" upper=".095" effort="5" velocity=".1"/></joint>
+</robot>

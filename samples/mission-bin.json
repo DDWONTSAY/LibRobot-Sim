@@ -1,0 +1,9 @@
+{
+  "format": "librobot-goals-1",
+  "goals": [
+    { "kind": "pick", "part": "蓝件" },
+    { "kind": "check" },
+    { "kind": "place", "part": "蓝件", "to": "周转箱" },
+    { "kind": "go", "to": "起点" }
+  ]
+}

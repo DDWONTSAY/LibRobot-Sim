@@ -1,0 +1,5 @@
+# Preserve exact upstream bytes used by the desktop build.
+*.js binary
+*.wasm binary
+*.task binary
+license.txt -text

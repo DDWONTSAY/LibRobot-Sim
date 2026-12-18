@@ -1,0 +1,107 @@
+#workspace[hidden],#trial[hidden],#edit[hidden],#load[hidden]{display:none}
+nav button{height:100%;padding:0 2px;border-radius:0;white-space:nowrap;color:inherit}
+nav button[aria-pressed=true]{color:var(--accent);border-bottom:2px solid;font-weight:bold}
+#trial{background:var(--warm-fill);text-align:center;color:var(--warm);padding:4px}
+#trial button{color:var(--bright);text-decoration:underline}
+#trial:not([hidden])+#workspace{height:calc(100dvh - var(--header) - 40px)}
+#ie{padding:var(--pad) 2.1vw 12px;max-width:1920px;margin:auto;--blue:#7dbaff;--teal:#59d3b4}
+.ieTop,#keys,.balanceInfo,.handLine,.stack,.change{display:flex;align-items:center}
+.ieTop{gap:10px;margin-bottom:18px}
+.ieTop h1{margin:4px 0 0;font-size:23px;letter-spacing:.6px}
+.eyebrow{color:var(--accent);font-size:12px}
+#ieRevision{color:var(--muted);font:12px var(--mono);margin-left:12px;overflow-wrap:anywhere}
+#ie button:not(.primary),#ie select{border:1px solid var(--line);background:var(--subtle);border-radius:7px;color:var(--ink);padding:0 12px;height:34px;font-size:13px}
+#ie .ieTop button{height:38px;white-space:nowrap}
+#ie button:hover:not(:disabled):not(.primary){color:var(--bright);border-color:#686f7a;background:var(--hover)}
+#metrics,.ieGrid{display:grid;gap:var(--gap)}
+#metrics{grid-template-columns:repeat(4,minmax(0,1fr));margin-bottom:var(--gap)}
+.metric,.ieGrid .panel{padding:18px 21px}
+.metric{position:relative;background:linear-gradient(127deg,#1e232b,#16191f 74%);font-size:13px;color:var(--ink)}
+.metric div{font:600 30px/1.35 'Segoe UI',sans-serif;letter-spacing:-.6px;font-variant-numeric:tabular-nums;color:var(--bright);overflow-wrap:anywhere;margin:3px 0}
+.metric div small{font:12px 'Microsoft YaHei',sans-serif;letter-spacing:0;margin-left:9px;color:var(--ink);white-space:nowrap}
+#ie small,.ieFoot{font-size:12px;color:var(--muted);line-height:1.7}
+#ie .gain{color:var(--green)}#ie .loss{color:var(--warm)}
+.ieGrid{grid-template-columns:minmax(0,1.7fr) minmax(350px,1fr);grid-template-areas:"hands compare" "elements advice"}
+.ieBalance{grid-area:hands}.compare{grid-area:compare}.ieSteps{grid-area:elements}.advice{grid-area:advice}
+.ieGrid h2{font-size:15px;border-left:3px solid var(--accent);padding-left:10px}
+#keys{gap:14px;font-size:12px;color:var(--ink)}
+#keys span:before{content:'';display:inline-block;background:var(--tone);width:9px;height:9px;margin-right:5px;border-radius:2px}
+.operate{--tone:var(--teal)}.move{--tone:var(--blue)}.hold{--tone:#b19beb}.wait{--tone:#ffa066}
+#alloc{margin-top:23px}
+.handLine{gap:18px;margin-top:12px}
+.handLine b{min-width:60px;text-align:right;font:600 15px var(--mono)}
+.handLine strong{font-size:13px;font-weight:500}
+.stack{height:29px;flex:1;border-radius:5px;overflow:hidden}
+.stack div{height:100%;background:var(--tone);font:600 12px/29px var(--mono);text-align:center;color:#131f30;overflow:hidden;white-space:nowrap;box-shadow:inset -2px 0 #181b22}
+.stack .wait{background:repeating-linear-gradient(-45deg,#ffb17d,#ffb17d 5px,#f59c66 5px,#f59c66 10px)}
+.balanceInfo{gap:5%;margin:18px 0 6px;color:var(--muted);font-size:12px}
+.balanceInfo b{font:14px var(--mono);color:var(--bright);margin-left:9px}
+#ie table{border-collapse:collapse;width:100%;margin-top:10px;font-size:13px;color:var(--ink)}
+#ie th{font-size:12px;font-weight:400;color:var(--muted);white-space:nowrap}
+#ie td,#ie th{padding:7px 6px;text-align:left}
+#ie tr+tr,#ie tbody{border-top:1px solid var(--border)}
+#ie .compare :is(td,th):not(:first-child){text-align:right}
+#ie .compare td:not(:first-child){font:14px var(--mono)}
+#ie .compare td:nth-child(3){color:var(--bright)}
+#changeCount,#ieStepCount{color:var(--muted);font-size:12px}
+#ie .row button:not(.primary){font-size:12px;height:29px;padding:0 9px}
+.tableWrap,#proposals,#changes{overflow:auto;scrollbar-width:thin;scrollbar-color:var(--line) transparent}
+.tableWrap{max-height:445px}
+#ie .ieSteps table{min-width:580px}
+#ie .ieSteps thead{position:sticky;top:0;background:var(--panel);z-index:1}
+#ie .ieSteps td{white-space:nowrap;padding:7px 5px}
+#breakdown td:first-child{font:12px var(--mono);color:var(--muted);width:42px}
+#ie #breakdown td:nth-child(2){white-space:normal;overflow-wrap:anywhere;min-width:95px;max-width:240px;color:var(--bright)}
+.gate{color:var(--warm);font-size:11px;margin-left:8px}
+#breakdown tr:hover{background:#ffffff04}
+#ie #breakdown select{height:26px;padding:0 5px;font-size:12px;cursor:pointer}
+#ie .ieSteps :is(td,th):last-child{text-align:right}
+.share{background:#638db8;height:4px;border-radius:3px;margin:0 0 3px}
+#proposals{max-height:275px}#changes{max-height:150px}
+.idea{background:var(--panel);border:1px solid var(--border);border-radius:9px;padding:14px;margin:14px 0 10px}
+.idea .row{justify-content:space-between;flex-wrap:wrap;font-size:13px}
+#proposals p{color:var(--muted);font-size:13px;line-height:1.7;margin:10px 0}
+#ie .idea button{border:0;color:var(--warm);background:none;padding:0;height:24px}
+.change{gap:9px;border-top:1px solid var(--border);padding:10px 0;font-size:12px;overflow-wrap:anywhere}
+.change b{color:var(--accent)}.change span{flex:1}.change small{white-space:nowrap}
+.ieFoot{margin:12px 0 0}
+#settings label,#alter label:not([hidden]){display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;margin:10px 0;color:var(--ink);font-size:13px}
+#settings input,#alter input{width:115px}
+#editError{color:var(--warm);font-size:13px}
+#editDescription{overflow-wrap:anywhere;margin:20px 0}
+@media(max-height:810px){
+.metric,.ieGrid .panel{padding:11px 16px}.ieTop{margin-bottom:12px}.metric div{font-size:25px}#ie td,#ie th{padding:5px}.handLine{margin-top:9px}#alloc{margin-top:12px}
+}
+@media(max-width:1050px){
+.ieGrid{grid-template-columns:1fr 1fr;grid-template-areas:"hands compare" "elements elements" "advice advice"}
+.balanceInfo{flex-wrap:wrap;gap:5px 13px}#keys{gap:7px}.metric,.ieGrid .panel{padding:14px}
+}
+@media(max-width:780px){
+header{gap:10px}header .online{display:none}nav{gap:8px}
+#metrics{grid-template-columns:1fr 1fr}.ieGrid{grid-template-columns:minmax(0,1fr);grid-template-areas:"hands" "compare" "advice" "elements"}
+.ieTop{flex-wrap:wrap;gap:7px}.ieTop>div:first-child{width:100%}.ieTop .spacer{display:none}
+#ie .ieTop button{padding:0 9px;font-size:12px;height:33px}
+.metric div{font-size:22px}.metric div small{margin-left:5px}
+.ieGrid .row{flex-wrap:wrap;gap:7px}.handLine{gap:6px}.stack div{font-size:10px}
+#ie .compare td:not(:first-child){font-size:12px}
+}
+@media(max-width:500px){
+header{gap:6px}.brand{font-size:16px}nav button{font-size:12px}#load{font-size:12px;padding:0 7px}#load svg{display:none}
+#ie{--gap:9px;padding:12px 9px}.metric,.ieGrid .panel{padding:12px}.metric{font-size:12px}
+#ie .compare :is(td,th){padding:6px 2px}#ie .compare{overflow:auto}.ieBalance .row .spacer{display:none}
+}
+@media(max-width:900px){#trial:not([hidden])+#workspace{height:auto}}
+@media(max-width:450px){
+.ieTop{display:grid;grid-template-columns:1fr 1fr}.ieTop div:first-child{grid-column:span 2}
+.ieTop button{width:100%}
+}
+@media(min-width:1051px){#alloc{display:grid;align-content:space-evenly;height:calc(100% - 24px);margin:0}.handLine,.balanceInfo{margin:0}}
+#field{margin:0 0 var(--gap);padding:12px 18px}#field .row{display:flex;align-items:center;flex-wrap:wrap;gap:9px}#fieldSource{color:var(--green);font-size:12px}
+#fieldData small{display:block;margin-top:5px}#fieldError{color:var(--warm)}
+.fieldValues,.fieldAreas{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;margin:10px 0}
+.fieldValues strong{display:block;font:600 17px var(--mono);color:var(--green);overflow-wrap:anywhere}
+.fieldAreas{grid-template-columns:repeat(3,minmax(0,1fr))}
+.fieldAreas div{display:flex;gap:10px;flex-wrap:wrap;padding:9px 12px;background:var(--subtle);border-radius:6px;font-size:13px;overflow-wrap:anywhere}
+.fieldAreas span{color:var(--cool)}.fieldAreas span:last-child{color:var(--warm)}
+@media(max-width:850px){.fieldValues{grid-template-columns:repeat(3,minmax(0,1fr))}.fieldAreas{grid-template-columns:1fr}}
+@media(max-width:540px){.fieldValues{grid-template-columns:repeat(2,minmax(0,1fr))}#field{padding:10px}}

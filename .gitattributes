@@ -1,0 +1,10 @@
+* text=auto eol=lf
+vendor/** -text
+release/licenses/** -text
+*.png binary
+*.gif binary
+*.xlsx binary
+*.pdf binary
+*.ico binary
+*.webm binary
+*.wasm binary

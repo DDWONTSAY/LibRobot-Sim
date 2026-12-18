@@ -1,0 +1,46 @@
+{
+  "format": "librobot.station/1",
+  "width": 1650,
+  "depth": 620,
+  "height": 940,
+  "upper": 360,
+  "fore": 315,
+  "items": [
+    {
+      "type": "right",
+      "x": -430,
+      "z": 335,
+      "angle": 0
+    },
+    {
+      "type": "tray",
+      "x": 0,
+      "z": 397,
+      "angle": 0
+    },
+    {
+      "type": "left",
+      "x": 470,
+      "z": 335,
+      "angle": 0
+    },
+    {
+      "type": "rack",
+      "x": -530,
+      "z": 655,
+      "angle": 0
+    },
+    {
+      "type": "belt",
+      "x": 80,
+      "z": 650,
+      "angle": 0
+    },
+    {
+      "type": "jig",
+      "x": 665,
+      "z": 500,
+      "angle": 0
+    }
+  ]
+}

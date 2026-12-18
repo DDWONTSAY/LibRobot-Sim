@@ -1,0 +1,523 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>工业作业 · LibRobot</title>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="workcell.css">
+<link rel="stylesheet" href="ie.css">
+<link rel="stylesheet" href="layout.css">
+<link rel="stylesheet" href="motion.css">
+<link rel="stylesheet" href="studio.css">
+<link rel="stylesheet" href="batch.css">
+<link rel="stylesheet" href="parts.css">
+<link rel="stylesheet" href="minimal.css">
+<link rel="stylesheet" href="appearance.css">
+<link rel="stylesheet" href="line.css">
+<link rel="stylesheet" href="retarget.css">
+<script src="appearance.js"></script>
+</head>
+<body class="industrial">
+<header>
+  <a href="index.html" class="brand"><svg viewBox="0 0 42 38" aria-hidden="true"><path fill="currentColor" d="M1 9 18 0v8L8 14v10l10 6v8L1 29zm40 0L24 0v8l10 6v10l-10 6v8l17-9zM21 11l8 4.5v8L21 28l-8-4.5v-8z"/></svg>LibRobot</a>
+  <nav><a href="index.html">本体控制</a><button id="cellTab" aria-pressed="true">工业作业</button><button id="studioTab">作业设计</button><button id="layoutTab">工位编辑</button><button id="ieTab" aria-pressed="false">IE 分析</button><a id="observeLink" href="observe.html#plan" title="带入当前作业标准，离开前请保存作业">现场分析</a></nav>
+  <div class="spacer"></div>
+  <span class="online"><b class="led"></b>离线仿真</span>
+  <button id="themeSwitch" type="button" aria-label="切换外观"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="moon" d="M21 13a9 9 0 0 1-10-10 9.1 9.1 0 1 0 10 10Z"/><g class="sun"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></g></svg></button>
+  <button id="load" class="primary"><svg class="icon" viewBox="0 0 24 24"><path d="M4 15v5h16v-5M12 16V3m-6 6 6-6 6 6"/></svg>导入作业</button>
+</header>
+<div id="trial" hidden>改善草案仿真 · 原始作业已保留 <button id="backToStudy">返回分析</button></div>
+<div id="workspace">
+  <section class="stage panel">
+    <canvas id="robot" aria-label="双手作业仿真"></canvas>
+    <div class="stageBar"><span id="space">3D 工位</span><button id="kinematics" aria-expanded="false">运动学</button><button id="checkCell" aria-label="干涉检查" aria-haspopup="dialog">干涉<span>检查</span></button>
+      <button id="moveBin" aria-haspopup="dialog">移动料箱</button><div class="spacer"></div>
+      <div id="views" class="segments"><button id="closeup" aria-pressed="true">工位</button><button id="full" aria-pressed="false">全身</button><button id="camLeft" aria-pressed="false">左手</button><button id="camRight" aria-pressed="false">右手</button></div>
+    </div>
+    <div id="viewScale" role="group" aria-label="工位缩放" hidden>
+      <button id="closer" aria-label="放大视图">＋</button>
+      <button id="homeView" title="恢复当前视角与缩放" aria-label="恢复当前视角与缩放">100%</button>
+      <button id="farther" aria-label="缩小视图">−</button>
+    </div>
+    <div id="stageStatus" hidden></div>
+    <div id="measure" hidden>
+      <div>双臂运动学 · 仿真值</div>
+      <table><thead><tr><th>指标</th><th>左臂</th><th>右臂</th></tr></thead>
+        <tbody id="readings"></tbody>
+      </table>
+      <small id="margin"></small><small id="liveMargin"></small>
+      <button id="snapshot">下载姿态 JSON ↓</button>
+    </div>
+    <div class="hint" id="hint">拖动旋转 · 滚轮缩放</div>
+    <div id="handFocus" hidden></div>
+    <div id="limitMessage" hidden></div>
+    <div class="hand rightHand"><b>R</b>右手 <span id="right"></span></div>
+    <div class="hand leftHand"><b>L</b>左手 <span id="left"></span></div>
+  </section>
+  <section class="plan panel">
+    <div class="summary">
+      <div class="row"><span id="type"></span><span id="rev"></span><div class="spacer"></div><button id="edit">编辑作业</button></div>
+      <h1 id="name"></h1>
+      <div class="row stats" id="stats"></div>
+      <div class="batchLinks">
+        <button id="batchOpen" hidden><span>批次与备料</span><span id="batchText"></span><span>›</span></button>
+        <button id="lineOpen" aria-haspopup="dialog"><svg class="icon" viewBox="0 0 24 24"><path d="M3 12h18v6H3zM6 18v3m12-3v3M5 12V5h6v7m3 0V7h5v5M7 15h.1m4.9 0h.1m4.9 0h.1"/></svg>产线模拟</button>
+      </div>
+    </div>
+    <div class="row listTitle"><h2>工序清单</h2><span id="counter"></span><div class="spacer"></div><button id="export">导出记录 ↓</button></div>
+    <div id="steps"></div>
+    <div id="materials" hidden></div><button id="feed" class="primary" hidden>人工补料</button>
+    <div class="note">
+      <div class="row"><strong id="now"></strong><div class="spacer"></div><span id="state"></span></div>
+      <div id="instruction"></div>
+      <div id="quality"></div>
+      <div id="decide" hidden><button id="reject">不通过</button><button id="approve" class="primary">确认通过</button></div>
+    </div>
+  </section>
+  <section id="tuner" class="panel" hidden aria-label="人工姿态微调">
+    <div class="row"><h2>姿态微调</h2><div class="spacer"></div><button id="clearGroup">本组归零</button></div>
+    <div id="tuneInfo"></div>
+    <div class="segments" id="bodyParts">
+      <button data-group="body">身体</button><button data-group="left">左手</button><button data-group="right">右手</button>
+    </div>
+    <div id="trimControls"></div>
+    <div class="tuneFoot">
+      <label>生效方式<select id="duration"><option value="fade">1 秒内平滑交回</option><option value="hold">本轮持续修整</option></select></label>
+      <p id="tuneHelp"></p>
+      <div class="row"><button id="cancelTune">取消</button><button id="commitTune" class="primary">应用微调</button></div>
+    </div>
+  </section>
+  <section class="timeline panel">
+    <div class="row transportBar">
+      <h2 id="chartTitle">双手作业图</h2>
+      <div class="zoomTrack" role="group" aria-label="时间轴缩放">
+        <button id="trackOut" aria-label="缩小时间轴" title="缩小时间轴">−</button>
+        <button id="trackFit" title="显示整轮" aria-label="显示整轮">整轮</button>
+        <button id="trackIn" aria-label="放大时间轴" title="放大时间轴">＋</button>
+      </div>
+      <span id="controlMode"></span>
+      <button id="release" hidden>恢复自动</button>
+      <div class="spacer"></div>
+      <span id="time"></span>
+      <select aria-label="播放速度" id="speed"><option value="0.1">0.1×</option><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option><option value="4">4×</option></select>
+      <button id="restart" title="复位并清除本轮记录" aria-label="复位"><svg class="icon" viewBox="0 0 24 24"><path d="M4 10a8 8 0 1 1 1 7M4 4v6h6"/></svg></button>
+      <button id="intervene">姿态微调</button>
+      <button id="step">单步</button>
+      <button class="primary" id="play">▶ 开始仿真</button>
+    </div>
+    <div id="chart"></div>
+  </section>
+</div>
+<section id="ie" hidden aria-label="工业工程分析">
+  <div class="ieTop">
+    <div><div class="eyebrow">工业工程分析 <span id="ieRevision"></span></div><h1 id="ieName"></h1></div>
+    <div class="spacer"></div>
+    <button id="parameters">班次参数</button>
+    <button id="reportCSV">报告 CSV ↓</button>
+    <button id="report">报告 JSON ↓</button>
+    <button id="tryDraft" class="primary">仿真草案 →</button>
+  </div>
+  <section id="field" class="panel">
+    <div class="row"><h2>现场周期对照</h2><span id="fieldSource"></span><div class="spacer"></div><button id="fieldClear" hidden>移除</button><button id="fieldLoad">导入现场记录</button><input id="fieldFile" type="file" accept=".json" hidden></div>
+    <div id="fieldError" role="alert"></div><div id="fieldData"></div>
+  </section>
+  <div id="metrics"></div>
+  <div class="ieGrid">
+    <section class="panel ieBalance">
+      <div class="row"><h2>双手时间分配</h2><div class="spacer"></div><div id="keys"></div></div>
+      <div id="alloc"></div>
+    </section>
+    <section class="panel compare">
+      <div class="row"><h2>改善前后对比</h2><div class="spacer"></div><span id="changeCount"></span></div>
+      <table><thead><tr><th>指标</th><th>原作业</th><th>草案</th><th>变化</th></tr></thead><tbody id="deltas"></tbody></table>
+    </section>
+    <section class="panel ieSteps">
+      <div class="row"><h2>工序明细</h2><span id="ieStepCount"></span><div class="spacer"></div><button id="undo">↶ 撤销</button><button id="original">恢复原案</button></div>
+      <div class="tableWrap"><table><thead><tr><th>序号</th><th>工序</th><th>左手</th><th>右手</th><th>时长 (s)</th><th>占比</th><th>调整</th></tr></thead><tbody id="breakdown"></tbody></table></div>
+    </section>
+    <section class="panel advice">
+      <div class="row"><h2>ECRS 改善建议</h2><div class="spacer"></div><button id="saveDraft">下载草案 ↓</button></div>
+      <div id="proposals"></div>
+      <div id="changes"></div>
+    </section>
+  </div>
+  <p class="ieFoot" id="assumptions"></p>
+</section>
+<dialog id="settings">
+  <form id="params">
+    <div class="bar"><h2>班次与工时参数</h2></div>
+    <article>
+      <label>净可用时间（分钟 / 班）<input id="minutes" type="number" min="1" max="1440" required></label>
+      <label>需求量（件 / 班）<input id="demand" type="number" min="1" max="100000000" required></label>
+      <label>每周期产出（件）<input id="units" type="number" min="1" max="10000" required></label>
+      <label>宽放率（占正常作业时间 %）<input id="allowance" type="number" min="0" max="100" step=".01" required></label>
+      <p>将工序时长之和视为正常时间。标准工时为正常时间乘以（1 + 宽放率），再除以每周期产出。班次产能只计完整周期。已从班次扣除的时间请勿重复宽放。</p>
+      <div class="tools"><button type="button" id="defaultParams">示例参数</button><div class="spacer"></div><button type="button" data-dismiss>取消</button><button class="primary">应用</button></div>
+    </article>
+  </form>
+</dialog>
+<dialog id="alter">
+  <form id="adjust">
+    <div class="bar"><h2 id="editTitle"></h2></div>
+    <article>
+      <p id="editDescription"></p>
+      <label id="secondsField">调整后时长（秒）<input type="number" id="faster" min="0.1" step="0.01" required></label>
+      <div id="editError" role="alert"></div>
+      <div class="tools"><div class="spacer"></div><button type="button" data-dismiss>取消</button><button class="primary" id="doAdjust">加入草案</button></div>
+    </article>
+  </form>
+</dialog>
+<dialog id="editor" aria-labelledby="importHeading">
+  <form id="form">
+    <div class="bar"><h2 id="importHeading">导入作业</h2><div class="spacer"></div><button type="button" id="cancel" aria-label="关闭">✕</button></div>
+    <article>
+      <div id="sourceRow">
+        <button type="button" id="choose">
+          <svg class="icon" viewBox="0 0 24 24"><path d="M3 8V5h7l2 2h9v13H3V8Zm9 9V10m-3 3 3-3 3 3"/></svg>
+          <span id="fileLabel">选择本地文件</span>
+        </button>
+        <span id="packCount"></span>
+        <input hidden type="file" id="file" accept=".zip,.xlsx,.json,.csv,.tsv,.txt">
+      </div>
+      <div id="importStart">
+      <p>支持 ZIP 案例包（32 MB 以内）、XLSX 和单份 JSON、CSV、TSV（500 KB 以内）。文件仅在本机处理。</p>
+      <div class="tools">
+        <button type="button" id="sample">旧版秒表示例</button><button type="button" id="inspection">文字 SOP 示例</button>
+        <button type="button" id="sheetLink">表格设计 / XLSX</button>
+      </div>
+      </div>
+      <section id="packPicker" hidden>
+        <div id="packGroups"><div id="products" role="group" aria-label="产品"></div><div id="stations" role="group" aria-label="工位"></div></div>
+        <div class="packBody">
+          <div id="packPlan" role="group" aria-label="选择作业"></div>
+          <div id="packPreview" aria-live="polite">
+            <svg viewBox="0 0 210 126" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round">
+              <path opacity=".18" d="M9 85 104 36 201 85 106 124Z M40 101 136 52 M73 114 168 68 M41 68 138 111 M74 52 173 98"/>
+              <g class="assemblyArt">
+                <path d="M54 74v16a52 19 0 0 0 104 0V74" fill="var(--panel)"/>
+                <ellipse cx="106" cy="74" rx="52" ry="19" fill="var(--panel)"/>
+                <ellipse cx="106" cy="74" rx="22" ry="8" fill="var(--subtle)"/>
+                <path stroke-dasharray="3 4" d="M84 74V33m44 41V33M106 74V54" opacity=".5"/>
+                <path d="M86 20v23a20 8 0 0 0 40 0V20" fill="var(--accent)"/>
+                <ellipse cx="106" cy="20" rx="20" ry="8" fill="var(--warm-fill)"/>
+                <path d="M140 27h26l9-9h15M48 75H32L20 64H6" opacity=".5"/>
+                <path d="M143 37v20m-5-5 5 5 5-5" stroke="var(--warm)" stroke-width="2"/>
+              </g>
+              <g class="partsArt" fill="var(--panel)">
+                <path d="M26 65 105 27 185 65V78L106 116 26 78Z"/>
+                <path d="M26 65 106 103 185 65M106 103V116M66 46 145 84M65 84 144 46" fill="none"/>
+                <path d="M53 50v12a15 6 0 0 0 30 0V50" fill="var(--accent)"/><ellipse cx="68" cy="50" rx="15" ry="6" fill="var(--accent)"/>
+                <path d="M91 31v12a15 6 0 0 0 30 0V31"/><ellipse cx="106" cy="31" rx="15" ry="6"/>
+                <path d="M119 64 144 52 169 64 144 76Z" stroke-dasharray="3 3" stroke="var(--warm)"/>
+              </g>
+              <g class="sheetArt">
+                <rect x="77" y="21" width="75" height="92" rx="5" fill="var(--warm-fill)"/>
+                <rect x="60" y="12" width="75" height="92" rx="5" fill="var(--panel)"/>
+                <path d="M73 30h47" stroke="var(--accent)" stroke-width="6"/><path d="M73 48h47M73 60h47M73 72h47M73 84h33"/>
+              </g>
+            </svg>
+            <strong id="packName"></strong><span id="packSummary"></span>
+          </div>
+        </div>
+      </section>
+      <details id="rawDraft">
+      <summary>查看或编辑作业内容</summary>
+      <div class="fields"><label>作业名称<input id="title" required maxlength="60"></label><label>版本<input id="revision" required maxlength="24"></label></div>
+      <textarea id="data" rows="6" spellcheck="false" aria-label="作业表格内容"></textarea>
+      <div id="actions"></div>
+      <div class="tools">
+        <button type="button" id="saveCSV">下载 CSV</button><button type="button" id="saveJSON">下载 JSON</button>
+      </div>
+      </details>
+    </article>
+    <footer>
+      <div id="error" role="alert"></div>
+      <div class="row"><div><div id="draftSummary" role="status"></div><small>加载后将清除当前仿真记录</small></div>
+      <button type="submit" class="primary" id="apply">校验并加载</button></div>
+    </footer>
+  </form>
+</dialog>
+<dialog id="layout" aria-labelledby="layoutHeading">
+  <div class="layoutBar">
+    <h2 id="layoutHeading">工位编辑</h2><span class="units">mm</span>
+    <div class="spacer"></div>
+    <button id="importLayout">导入工位</button><input type="file" id="layoutFile" accept=".json" hidden>
+    <button id="exportLayout">导出 JSON ↓</button>
+    <button id="exitLayout" aria-label="放弃修改并关闭" title="放弃修改并关闭">✕</button>
+  </div>
+  <div class="layoutBody">
+    <div class="layoutCenter">
+      <div id="layoutStage">
+        <canvas id="design"></canvas><svg id="overlay" aria-hidden="true"></svg>
+        <div class="layoutTools">
+          <div class="segments"><button id="perspective">三维</button><button id="overhead">俯视</button></div>
+          <label><input type="checkbox" id="ranges" checked>可达范围</label>
+          <label><input type="checkbox" id="snap" checked>10 mm 吸附</label>
+        </div>
+        <div id="objectLabels"></div>
+        <span id="layoutHelp">拖动设备调整位置 · 拖动空白处旋转视角</span>
+      </div>
+      <div id="reachBox">
+        <div class="row"><h2>双臂可达性</h2><div class="spacer"></div><span id="reachStatus"></span></div>
+        <div id="reachValues"></div>
+        <div id="layoutIssues" role="status"></div>
+      </div>
+    </div>
+    <div class="layoutSide">
+      <section><div class="row"><h2>台面设备</h2><div class="spacer"></div>
+        <select id="equipment" aria-label="设备类型"><option value="jig">定位夹具</option><option value="rack">物料架</option><option value="belt">滚筒线</option></select>
+        <button id="place">＋ 添加</button></div>
+        <div id="objectList"></div>
+        <div class="dimensions" id="coordinates"></div>
+        <div class="row"><span id="sizeInfo"></span><div class="spacer"></div><button id="turn">旋转 90°</button><button id="removeDevice">移除</button></div>
+        <div id="distanceBar">
+          <label>测距至<select id="reference" aria-label="测距参考设备"></select></label>
+          <div>中心距 <b id="centerGap"></b></div><div>边缘间距 <b id="edgeGap"></b></div>
+        </div>
+      </section>
+      <section><h2>工作台尺寸</h2><div class="dimensions" id="tableDims"></div></section>
+      <section><h2>机器人臂长</h2><div class="dimensions" id="armDims"></div>
+        <p>左右臂采用相同尺寸。水平 X 轴朝机器人左侧，Z 轴朝前，原点在机器人脚下。</p>
+      </section>
+    </div>
+  </div>
+  <div class="layoutBar bottom">
+    <button id="undoLayout">↶ 撤销</button><button id="redoLayout">↷ 重做</button>
+    <button id="resetLayout">默认布局</button>
+    <div class="spacer"></div><label><input type="checkbox" id="remember">下次启动沿用</label>
+    <button id="applyLayout" class="primary">应用到工位</button>
+  </div>
+</dialog>
+<script src="vendor/three.min.js"></script>
+<script src="kinematics.js"></script>
+<script src="link-geometry.js"></script>
+<script src="head.js"></script>
+<script src="leg.js"></script>
+<script src="torso.js"></script>
+<script src="upper-arm.js"></script>
+<script src="forearm.js"></script>
+<script src="hand.js"></script>
+<script src="station-model.js"></script>
+<script src="mod.js"></script>
+<script src="parts.js"></script>
+<script src="domain.js"></script>
+<script src="batch.js"></script>
+<script src="workflow.js"></script>
+<script src="motion.js"></script>
+<script src="workcell3d.js"></script>
+<script src="vendor/exceljs.min.js"></script>
+<script src="sheets.js"></script>
+<script src="case-pack.js"></script>
+<script src="workcell.js"></script>
+<script src="motion-ui.js"></script>
+<script src="ie.js"></script>
+<script src="wrist.js"></script><script src="analysis-ui.js"></script>
+<script src="layout-ui.js"></script>
+<dialog id="studio" aria-label="作业设计">
+ <div class="sTop"><h2>作业设计</h2><div id="bookMode" class="segments"><button id="twoBook">双手作业</button><button id="sopBook">标准指导书</button></div>
+ <div class="spacer"></div><button id="newBook">重载示例</button><button id="openBook">导入表格</button><input id="bookFile" type="file" accept=".xlsx,.json,.csv,.tsv" hidden>
+ <button id="xlsx">导出 XLSX</button><button id="closeStudio" aria-label="关闭设计">✕</button></div>
+ <div class="sTop sNav"><input id="taskName" maxlength="60" aria-label="作业名称"><label>版次 <input id="taskRev" maxlength="24"></label>
+ <div class="spacer"></div><div id="pages"></div></div>
+ <div id="designPage"></div>
+ <div class="sTop sBottom"><button id="undoDesign">↶ 撤销</button><span id="bookStatus" role="status"></span><div class="spacer"></div><button id="printBook">打印 / PDF</button><button id="verifyBook">检查适配</button><button id="useBook" class="primary">加载到仿真 →</button></div>
+</dialog>
+<script src="paper.js"></script>
+<script src="parts-ui.js"></script>
+<script src="studio.js"></script>
+<dialog id="batch" aria-labelledby="batchTitle">
+ <div class="batchTop"><div><h2 id="batchTitle">批次与备料</h2><small id="batchJob"></small></div><div class="spacer"></div><button id="batchClose" aria-label="关闭批次">✕</button></div>
+ <div class="batchBody">
+   <div class="batchInputs"><label>计划循环 <input type="number" id="batchCount" min="1" max="999" step="1"></label>
+    <button data-count="1">单轮</button><button data-count="10">10 轮</button><button data-count="50">50 轮</button>
+    <div class="spacer"></div><span id="batchLock"></span>
+   </div>
+   <div id="batchMessage" role="status"></div>
+   <div id="batchMetrics"></div>
+   <div id="batchTabs" class="segments"><button>备料计划</button><button>BOM 核对</button><button>区域库存</button><button>组合流转</button><button>执行流水</button></div>
+   <div id="batchDetails"></div>
+   <p id="batchHint"></p>
+ </div>
+ <div class="batchBottom"><button id="batchXlsx">导出批次 XLSX ↓</button><div class="spacer"></div><button id="batchSet" class="primary">应用批次</button></div>
+</dialog>
+<script src="batch-ui.js"></script>
+<dialog id="cellAudit" aria-labelledby="auditTitle">
+ <div class="auditBar"><h2 id="auditTitle">工位干涉检查</h2><div class="spacer"></div>
+   <button id="auditClose" aria-label="关闭干涉检查">✕</button></div>
+ <div id="auditMain">
+   <div class="auditBar"><div class="segments"><button id="auditPlan">整轮计划</button><button id="auditNow">当前姿态</button></div>
+     <span id="auditSource"></span></div>
+   <div id="auditStatus" role="status"></div>
+   <div id="auditResults" hidden>
+     <div id="auditSteps" role="group" aria-label="选择检查步骤"></div>
+     <div id="auditDetail">
+       <div id="auditView">
+         <canvas id="auditCanvas" aria-label="干涉定位视图"></canvas><span id="auditPin" hidden></span>
+         <span id="auditMode"></span><button id="auditZoom">全景</button>
+       </div>
+       <div id="auditTime"></div>
+       <select id="auditPairs" aria-label="选择干涉部件对"></select>
+       <div id="auditLocation"></div>
+     </div>
+   </div>
+   <p>采样检查双臂、手指和手持件与工位的干涉，忽略 ≤ 0.5 mm 的重叠。可能漏检瞬时穿越及边缘接触，不含自碰撞和抓力验证。</p>
+ </div>
+ <div class="auditBar"><span id="auditPause"></span><div class="spacer"></div><button id="auditSave" disabled>导出报告 JSON ↓</button></div>
+</dialog>
+<script src="cell-check.js"></script>
+<script src="cell-check-ui.js"></script>
+<dialog id="lineLab" aria-labelledby="lineTitle">
+  <div class="lineHead">
+    <h2 id="lineTitle">产线模拟</h2><span id="lineName"></span>
+    <div class="spacer"></div>
+    <input hidden type="file" id="lineFile" accept=".json">
+    <input hidden type="file" id="pickFile" accept=".json">
+    <button id="lineImport" title="把已导出方案的节拍与机型参数带入当前作业">读取参数</button>
+    <button id="lineExport">导出方案 ↓</button>
+    <button id="lineClose" aria-label="关闭产线模拟">×</button>
+  </div>
+  <div id="lineUnavailable" hidden></div>
+  <div id="lineBody">
+    <section class="linePreview">
+      <div id="lineStage">
+        <canvas id="lineCanvas" aria-label="机器人与前后输送线"></canvas>
+        <div class="lineBadge"><strong id="lineStatus"></strong><span id="lineStep"></span></div>
+        <button id="lineView" title="切换产线全景与机器人近景">机器人近景</button>
+        <div id="lineHint">拖动旋转 · 滚轮缩放</div>
+      </div>
+      <div id="lineFlow">
+        <div>上料<b id="lfFeed"></b></div><div>前缓存<b id="lfIn"></b></div>
+        <div>机器人<b id="lfRobot"></b></div><div>后缓存<b id="lfOut"></b></div>
+        <div>下游<b id="lfDown"></b></div><div>已完成<b id="lfDone"></b></div>
+      </div>
+      <div id="linePlayer">
+        <div id="pickRow" hidden>
+          <div id="pickQueue" role="group" aria-label="执行顺序，点击跳到选单时刻"></div>
+          <button id="pickJump" type="button">下一次调序</button>
+        </div>
+        <div class="lineControls">
+          <button id="linePlay" class="primary">▶ 播放</button>
+          <button id="lineReset" aria-label="回到起点" title="回到起点">↺</button>
+          <button id="lineNext">下一事件</button>
+          <button id="responseAck" hidden class="primary"></button>
+          <select id="lineSpeed" aria-label="回放速度">
+            <option value=".25">0.25×</option><option value="1" selected>1×</option>
+            <option value="4">4×</option><option value="16">16×</option><option value="64">64×</option>
+          </select>
+          <div class="spacer"></div><output id="lineTime"></output>
+        </div>
+        <div class="lineTimeline">
+          <div><span>上料</span><span>机器人</span><span>下游</span></div>
+          <div id="lineTracks">
+            <canvas id="lineBands" aria-hidden="true"></canvas>
+            <i id="lineCursor"></i>
+            <input type="range" id="lineSeek" min="0" step="any" aria-label="模拟时间，秒">
+          </div>
+        </div>
+        <div id="lineLegend"></div>
+      </div>
+    </section>
+    <aside class="lineSide">
+      <div id="lineScroll">
+        <div id="pickModes" role="group" aria-label="调度策略">
+          <button data-policy="single">单一作业</button><button data-policy="fifo">顺序混排</button><button data-policy="auto">自主调度</button>
+        </div>
+        <details id="drill">
+          <summary>突发事件模拟<span id="drillCount">可在播放中触发</span></summary>
+          <div id="drillActions">
+            <button data-fault="empty">料位缺料</button><button data-fault="miss">抓取失败</button>
+            <button data-fault="obstacle">路径障碍</button><button data-fault="jam">下游堵塞</button>
+          </div>
+          <div id="drillNotice" role="status"></div>
+          <div id="drillHistory" hidden>
+            <div class="lineRow"><h3>决策记录</h3><button id="drillFinish">跳至处理结束</button><button id="drillClear">清除事件</button></div>
+            <div id="drillLog"></div>
+          </div>
+          <p>跳至下一次匹配的动作，下游堵塞持续 8 秒。绕行只校验腕点采样。人工等待不计入预测。切换策略或重新模拟会清除事件。</p>
+        </details>
+        <div class="lineRow"><h3>整批预测</h3><button id="linePin">设为基准</button></div>
+        <div id="lineMetrics"></div>
+        <div id="lineCompare"></div>
+        <div id="pickResult" hidden></div>
+        <section id="pickWhy" hidden>
+          <strong id="pickReason"></strong>
+          <div id="pickOptions" title="补为本托人工补料件数，堵为预计交接堵塞时长，闲为预计下游空闲时长"></div>
+        </section>
+        <div id="lineAdvice"></div>
+        <div id="linePlaceholder" hidden>作业含占位时间，结果仅供演示。</div>
+        <form id="lineForm">
+          <section id="pickConfig" hidden>
+            <div class="lineRow"><h3>任务组合</h3><button type="button" id="pickLoad">导入 B 作业</button></div>
+            <div id="pickA"></div>
+            <label>任务 B<select id="pickB" aria-label="任务 B"></select></label>
+            <div class="lineFields">
+              <label>B 托数<input id="pickCount" type="number" step="1" min="1" max="99"></label>
+              <label>优先任务<select id="pickPriority"><option value="B">B 优先</option><option value="A">A 优先</option><option value="equal">同等优先</option></select></label>
+            </div>
+            <details><summary>机器人怎样选单？</summary>
+              <p>批量为两类任务的总托数。B 均匀插入来料，编号按到达顺序。A、B 共用机器人与 A 的工位，各自使用独立料盘和库存，换型时间按零计算。两类作业都须空手回位，托内步骤始终保持原顺序。</p>
+              <p>顺序混排按先到先做。自主调度只从前缓存已到达、可独立取用的托盘中选择。先看优先级，再依次比较人工补料件数、交接堵塞、下游空闲，最后按到达顺序。最早的托盘让行三次后优先。后缓存始终按顺序出料。</p>
+              <p>调度只在两托之间发生。时间轴上的 A、B 按钮可查看当时的候选托盘。点击「下一次调序」查看跳过队首的原因。</p>
+            </details>
+          </section>
+          <div class="lineRow"><h3>节拍与缓存</h3><button type="button" id="lineRestore">恢复基准</button></div>
+          <div id="lineFields" class="lineFields"></div>
+          <details id="lineArm"><summary>机器人配置<span id="lineProfile"></span></summary>
+            <button type="button" id="lineOriginal">用当前作业的机器人配置</button>
+            <label>机型名称<input id="lineModel" required maxlength="60"></label>
+            <div id="lineSizes" class="lineFields"></div>
+            <label>单手负载上限（g）<input id="linePayload" placeholder="留空不校验" type="number" min="0.001" step="any"></label>
+            <div id="lineTools"></div>
+            <p>采用双臂几何模型和当前作业的目标点，重新校验臂展、负载及工具能力。速率按假设值缩放动作时间。</p>
+          </details>
+          <details><summary>计算假设与限制</summary>
+            <p>每托执行一轮完整作业。上料按固定间隔送托，工位物料沿用作业初始库存和补料规则。人工补料按件计时，确认均假定通过。默认先入先出，自主调度可从前缓存选托，容量为零时直接交接。输送时间含在上下游节拍内。</p>
+            <p>首次打开时使用示例节拍，批量取已设置的批次（最多 100 托），单轮作业默认试算 12 托。读取参数仅带入导出方案的当前参数，保留本作业的动作、物料和基准。</p>
+            <p>利用率为机器人执行作业的时间占整批总时长的比例，包含工序内部等待。上料首托和末托排空计入整批时间。输送带最多绘制四托缓存，数量以读数为准。未模拟故障、碰撞和真实控制器速度。</p>
+          </details>
+        </form>
+      </div>
+      <div class="lineApply"><div id="lineMessage" role="status"></div><button form="lineForm" type="submit" class="primary" id="lineRun">重新模拟</button></div>
+    </aside>
+  </div>
+</dialog>
+<script src="response.js"></script>
+<script src="line.js"></script>
+<script src="line-stage.js"></script>
+<script src="line-ui.js"></script>
+<dialog id="binDialog" aria-labelledby="binTitle">
+  <div class="row binHead">
+    <h2 id="binTitle">移动料箱</h2><span id="binContext"></span><div class="spacer"></div>
+    <button id="binCancel" aria-label="取消移动">×</button>
+  </div>
+  <div id="binBody">
+    <div id="binStage">
+      <canvas id="binCanvas" aria-label="料箱位置和双臂姿态预览"></canvas>
+      <svg id="binMap" aria-hidden="true">
+        <polygon id="binOld"/><line id="binArrow"/><polygon id="binNew"/>
+      </svg>
+      <div id="binHandles"></div>
+      <span id="binHint">拖动料箱标记 · 每格 10 mm</span>
+    </div>
+    <div class="binPanel">
+      <label>取料目标<select id="binSelect"></select></label>
+      <div id="binNext"></div>
+      <div class="row binCoords">
+        <label>横向 X · mm<input id="binX" type="number" step="1" required></label>
+        <label>前向 Z · mm<input id="binZ" type="number" step="1" required></label>
+      </div>
+      <div class="row"><span id="binOrigin"></span><div class="spacer"></div><button id="binUndo">还原</button></div>
+      <div id="binResult" role="status"></div>
+      <p>移动只影响当前作业，保留已完成步骤、库存和确认记录。按腕点采样检查可达性，未校验连续碰撞。</p>
+    </div>
+  </div>
+  <div class="row binFoot">
+    <span id="binClock"></span><div class="spacer"></div>
+    <button id="binApply" class="primary" disabled>应用位置</button>
+  </div>
+</dialog>
+<script src="retarget.js"></script>
+<script src="retarget-ui.js"></script>
+</body>
+</html>

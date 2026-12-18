@@ -1,0 +1,232 @@
+{
+  "name": "干涉复核 · 物料架挡路",
+  "revision": "A01",
+  "steps": [
+    {
+      "title": "双手取位",
+      "seconds": 0.516,
+      "leftMod": "M4",
+      "rightMod": "M4",
+      "leftCount": 4,
+      "rightCount": 4,
+      "mod": 4,
+      "leftSeconds": 0.516,
+      "rightSeconds": 0.516,
+      "note": "两手分别移到对应颜色的料盒上方。",
+      "check": "",
+      "left": "到料位",
+      "leftTarget": "P1",
+      "leftText": "",
+      "right": "到料位",
+      "rightTarget": "P2",
+      "rightText": ""
+    },
+    {
+      "title": "同步抓取",
+      "seconds": 0.129,
+      "leftMod": "G1",
+      "rightMod": "G1",
+      "leftCount": 1,
+      "rightCount": 1,
+      "mod": 1,
+      "leftSeconds": 0.129,
+      "rightSeconds": 0.129,
+      "note": "夹取蓝色件和橙色件。",
+      "check": "核对两侧物料颜色和数量",
+      "left": "抓取",
+      "leftTarget": "P1",
+      "leftText": "",
+      "right": "抓取",
+      "rightTarget": "P2",
+      "rightText": ""
+    },
+    {
+      "title": "移送至托盘",
+      "seconds": 0.516,
+      "leftMod": "M4",
+      "rightMod": "M4",
+      "leftCount": 4,
+      "rightCount": 4,
+      "mod": 4,
+      "leftSeconds": 0.516,
+      "rightSeconds": 0.516,
+      "note": "双手平移到中央托盘的两个定位槽。",
+      "check": "",
+      "left": "到装配位",
+      "leftTarget": "T1",
+      "leftText": "",
+      "right": "到装配位",
+      "rightTarget": "T2",
+      "rightText": ""
+    },
+    {
+      "title": "左手放件",
+      "seconds": 0.258,
+      "leftMod": "P2",
+      "rightMod": "H",
+      "leftCount": 2,
+      "rightCount": 0,
+      "mod": 2,
+      "leftSeconds": 0.258,
+      "rightSeconds": 0.258,
+      "note": "先放入蓝色件，右手保持夹持。",
+      "check": "",
+      "left": "放置",
+      "leftTarget": "T1",
+      "leftText": "",
+      "right": "保持",
+      "rightTarget": "",
+      "rightText": ""
+    },
+    {
+      "title": "右手放件",
+      "seconds": 0.258,
+      "leftMod": "D",
+      "rightMod": "P2",
+      "leftCount": 0,
+      "rightCount": 2,
+      "mod": 2,
+      "leftSeconds": 0.258,
+      "rightSeconds": 0.258,
+      "note": "右手放入橙色件。",
+      "check": "确认两件分别落入对应槽位",
+      "left": "等待",
+      "leftTarget": "",
+      "leftText": "",
+      "right": "放置",
+      "rightTarget": "T2",
+      "rightText": ""
+    },
+    {
+      "title": "双手回位",
+      "seconds": 0.516,
+      "leftMod": "M4",
+      "rightMod": "M4",
+      "leftCount": 4,
+      "rightCount": 4,
+      "mod": 4,
+      "leftSeconds": 0.516,
+      "rightSeconds": 0.516,
+      "note": "双手离开托盘，回到初始位置。",
+      "check": "",
+      "left": "回位",
+      "leftTarget": "",
+      "leftText": "",
+      "right": "回位",
+      "rightTarget": "",
+      "rightText": ""
+    }
+  ],
+  "design": {
+    "station": {
+      "format": "librobot.station/1",
+      "width": 1440,
+      "depth": 500,
+      "height": 900,
+      "upper": 323,
+      "fore": 315,
+      "items": [
+        {
+          "type": "right",
+          "x": -430,
+          "z": 335,
+          "angle": 0
+        },
+        {
+          "type": "tray",
+          "x": 0,
+          "z": 397,
+          "angle": 0
+        },
+        {
+          "type": "left",
+          "x": 530,
+          "z": 335,
+          "angle": 0
+        },
+        {
+          "type": "rack",
+          "x": 300,
+          "z": 368,
+          "angle": 90
+        }
+      ]
+    },
+    "zones": [
+      {
+        "id": "P1",
+        "name": "左手料盒",
+        "kind": "料位",
+        "x": 530,
+        "z": 335,
+        "w": 200,
+        "d": 200,
+        "code": "D1",
+        "qty": 1,
+        "mode": "人工"
+      },
+      {
+        "id": "T1",
+        "name": "左手放置区",
+        "kind": "装配",
+        "x": 112,
+        "z": 397,
+        "w": 154,
+        "d": 154,
+        "code": "",
+        "qty": 0,
+        "mode": "人工"
+      },
+      {
+        "id": "P2",
+        "name": "右手料盒",
+        "kind": "料位",
+        "x": -430,
+        "z": 335,
+        "w": 200,
+        "d": 200,
+        "code": "E1",
+        "qty": 1,
+        "mode": "人工"
+      },
+      {
+        "id": "T2",
+        "name": "右手放置区",
+        "kind": "装配",
+        "x": -112,
+        "z": 397,
+        "w": 154,
+        "d": 154,
+        "code": "",
+        "qty": 0,
+        "mode": "人工"
+      }
+    ],
+    "profile": {
+      "name": "双臂 · 标准型",
+      "left": true,
+      "right": true,
+      "grip": true,
+      "press": true
+    },
+    "meta": {
+      "unit": "MOD",
+      "method": "原方案 · 示例编码"
+    },
+    "bom": [
+      [
+        "D1",
+        "蓝色件",
+        "1",
+        ""
+      ],
+      [
+        "E1",
+        "橙色件",
+        "1",
+        ""
+      ]
+    ],
+    "pictures": []
+  }
+}

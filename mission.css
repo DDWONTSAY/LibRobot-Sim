@@ -1,0 +1,56 @@
+#missionOpen{font-size:13px;height:29px;padding:0 10px;color:var(--warm);background:var(--warm-fill);white-space:nowrap}
+#missionStatus{flex:none;margin-top:9px;width:100%;height:auto;min-height:36px;padding:8px 10px;text-align:left;justify-content:flex-start;background:var(--ok-fill);color:var(--green);font-size:13px;line-height:1.55}
+#missionStatus:after{content:'›';margin-left:auto;font-size:18px}
+#missionStatus:is([data-state=blocked],[data-state=confirm],[data-state=interrupted],[data-state=paused]){background:var(--warm-fill);color:var(--warm)}
+#mission{width:min(690px,96vw);max-width:96vw;max-height:90dvh;background:var(--panel);color:var(--bright)}
+#mission[open]{display:flex;flex-direction:column}
+#mission [hidden]{display:none}
+#mission .bar{flex:none;padding:0 20px;gap:14px}
+#missionCount,#mission small{font-size:12px;color:var(--muted)}
+.missionBody{overflow:auto;scrollbar-width:thin;overscroll-behavior:contain;padding:0 20px 14px}
+.missionBody p,#missionNote,#missionScene{font-size:13px;line-height:1.65;color:var(--ink)}
+#missionScene{color:var(--cool);margin-bottom:8px}
+.missionRow{display:grid;grid-template-columns:24px minmax(0,1fr) auto;gap:6px 10px;align-items:center;padding:12px 0;border-top:1px solid var(--border)}
+.missionRow b{color:var(--muted);font:13px var(--mono)}
+#missionProgress{height:5px;width:90px;accent-color:#76dbc0}
+#mission .verified :is(b,small){color:var(--green)}
+#mission .planned{color:var(--cool)}
+#mission .reason{color:var(--ink)}
+#mission .active{background:var(--warm-fill);border-left:3px solid var(--accent);padding-inline:8px}
+#mission .active>small:first-of-type{color:var(--warm)}
+#mission small,#missionCount,#missionNote{font-variant-numeric:tabular-nums}
+#mission .missionRow>small{overflow-wrap:anywhere;line-height:1.45}
+#missionScene{display:flex;gap:14px;flex-wrap:wrap;overflow-wrap:anywhere}
+#missionScene:before{content:'当前工件';color:var(--muted)}
+#mission .missionRow:has(.invalid){border-left:3px solid var(--accent);padding-left:8px}
+@media(max-width:540px){#missionProgress{display:none}}
+#mission .active b,#mission .invalid,#missionNote.bad{color:var(--warm)}
+.missionFields,.missionOps,.missionTools{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.missionFields strong{font-size:14px;font-weight:500}
+#mission :is(select,input){font:inherit;font-size:14px;min-width:82px;max-width:100%;height:35px;padding:0 8px;color:var(--bright);border:1px solid var(--line);border-radius:6px;background:var(--field)}
+#mission input{width:90px}
+#mission :is(.receipt,.planned,.invalid,.reason){grid-column:2/-1}
+#mission .missionOps{gap:2px}
+#mission .missionOps button{font-size:17px;width:32px}
+#mission button:disabled{opacity:.4;cursor:default}
+#mission .missionTools button{font-size:13px;white-space:nowrap;padding:0 11px;height:35px}
+#mission .missionTools button:not(.primary){background:var(--subtle);color:var(--ink)}
+#mission .missionTools button:not(:disabled):hover{filter:brightness(1.18)}
+#mission .missionTools .primary{flex:0 0 auto;padding:0 20px}
+#mission .missionTools #missionAdd{color:var(--warm)}
+.missionFoot{padding:13px 20px 17px;border-top:1px solid var(--border);background:var(--field);flex:none}
+#missionNote{margin-bottom:10px;overflow-wrap:anywhere}
+@media(max-width:540px){
+  .missionRow{padding:7px 0}
+  .missionOps button{height:26px}
+  .missionBody,.missionFoot,#mission .bar{padding-inline:12px}
+  .missionRow{grid-template-columns:20px minmax(0,1fr);gap:6px}
+  .missionRow>:last-child,.missionOps,.missionRow>small{grid-column:2}
+  .missionOps{justify-content:flex-end}
+  .missionFields{gap:5px}
+  #mission :is(select,input){min-width:0;padding:0 4px;font-size:13px}
+  #mission .missionTools button,#mission .missionTools .primary{padding:0 7px}
+  .missionTools .spacer{display:none}
+  .missionFoot .missionTools{justify-content:flex-end}
+}
+@media(max-height:480px){.missionFoot{max-height:38dvh;overflow:auto}}
